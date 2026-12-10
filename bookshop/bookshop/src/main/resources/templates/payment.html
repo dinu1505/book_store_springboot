@@ -1,0 +1,632 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Secure Payment - BookHaven</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .payment-section {
+            display: none;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+
+        .payment-method-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .payment-method-card:hover {
+            border-color: #198754;
+        }
+
+        .section-title {
+            color: #14532d;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/books}">
+            BookHaven
+        </a>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-9">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">BookHaven Simulated Payment Gateway</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Error Message -->
+                    <div th:if="${errorMessage}"
+                         class="alert alert-danger"
+                         th:text="${errorMessage}">
+                    </div>
+
+                    <!-- Empty Cart -->
+                    <div th:if="${#lists.isEmpty(cartItems)}"
+                         class="alert alert-warning">
+
+                        Your shopping cart is empty.
+
+                        <a th:href="@{/books}">
+                            Continue shopping
+                        </a>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(cartItems)}">
+
+                        <form th:action="@{/payment/process}"
+                              method="post"
+                              id="paymentForm">
+
+                            <!-- CSRF Protection -->
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <!-- CUSTOMER INFORMATION -->
+                            <h5 class="section-title mb-3">
+                                1. Customer Information
+                            </h5>
+
+                            <div class="row mb-3">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Customer Name
+                                    </label>
+
+                                    <input type="text"
+                                           name="customerName"
+                                           class="form-control"
+                                           th:value="${customerName}"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Email Address
+                                    </label>
+
+                                    <input type="email"
+                                           name="customerEmail"
+                                           class="form-control"
+                                           th:value="${customerEmail}"
+                                           required>
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <!-- DELIVERY INFORMATION -->
+                            <h5 class="section-title mb-3">
+                                2. Delivery Information
+                            </h5>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Contact Number
+                                </label>
+
+                                <input type="tel"
+                                       name="phoneNumber"
+                                       class="form-control"
+                                       placeholder="Enter contact number"
+                                       pattern="[0-9+\-\s]{7,15}"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Delivery Address
+                                </label>
+
+                                <textarea name="deliveryAddress"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="House number, street, area"
+                                          required></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        City
+                                    </label>
+
+                                    <input type="text"
+                                           name="city"
+                                           class="form-control"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Postal Code
+                                    </label>
+
+                                    <input type="text"
+                                           name="postalCode"
+                                           class="form-control"
+                                           required>
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <!-- ORDER SUMMARY -->
+                            <h5 class="section-title mb-3">
+                                3. Order Summary
+                            </h5>
+
+                            <div class="table-responsive">
+
+                                <table class="table table-bordered table-striped">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Book</th>
+                                            <th>Price</th>
+                                            <th>Quantity</th>
+                                            <th>Subtotal</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        <tr th:each="item : ${cartItems}">
+
+                                            <td th:text="${item.book.title}">
+                                            </td>
+
+                                            <td>
+                                                Rs.
+                                                <span th:text="${item.book.price}">
+                                                </span>
+                                            </td>
+
+                                            <td th:text="${item.quantity}">
+                                            </td>
+
+                                            <td>
+                                                Rs.
+                                                <span th:text="${item.book.price.multiply(new java.math.BigDecimal(item.quantity))}">
+                                                </span>
+                                            </td>
+
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            <div class="text-end mb-4">
+
+                                <h4 class="text-success">
+                                    Total Amount: Rs.
+
+                                    <span th:text="${cartTotal}">
+                                    </span>
+                                </h4>
+
+                            </div>
+
+                            <hr>
+
+                            <!-- PAYMENT METHOD -->
+                            <h5 class="section-title mb-3">
+                                4. Select Payment Method
+                            </h5>
+
+                            <div class="payment-method-card">
+
+                                <div class="form-check">
+
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="paymentMethod"
+                                           id="card"
+                                           value="CARD"
+                                           required
+                                           onchange="showPaymentDetails()">
+
+                                    <label class="form-check-label"
+                                           for="card">
+
+                                        <strong>Credit / Debit Card</strong>
+
+                                        <small class="text-muted d-block">
+                                            Simulated card payment
+                                        </small>
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                            <div class="payment-method-card">
+
+                                <div class="form-check">
+
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="paymentMethod"
+                                           id="bank"
+                                           value="BANK_TRANSFER"
+                                           onchange="showPaymentDetails()">
+
+                                    <label class="form-check-label"
+                                           for="bank">
+
+                                        <strong>Bank Transfer</strong>
+
+                                        <small class="text-muted d-block">
+                                            Simulated bank transfer
+                                        </small>
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                            <div class="payment-method-card">
+
+                                <div class="form-check">
+
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="paymentMethod"
+                                           id="cash"
+                                           value="CASH_ON_DELIVERY"
+                                           onchange="showPaymentDetails()">
+
+                                    <label class="form-check-label"
+                                           for="cash">
+
+                                        <strong>Cash on Delivery</strong>
+
+                                        <small class="text-muted d-block">
+                                            Pay when your books arrive
+                                        </small>
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                            <!-- CARD PAYMENT DETAILS -->
+                            <div id="cardDetails"
+                                 class="payment-section mt-3">
+
+                                <h5 class="mb-3">
+                                    Card Payment Details
+                                </h5>
+
+                                <div class="alert alert-info">
+                                    Simulation only. Do not enter real card
+                                    information.
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Cardholder Name
+                                    </label>
+
+                                    <input type="text"
+                                           name="cardholderName"
+                                           id="cardholderName"
+                                           class="form-control"
+                                           disabled
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Card Number
+                                    </label>
+
+                                    <input type="text"
+                                           name="cardNumber"
+                                           id="cardNumber"
+                                           class="form-control"
+                                           placeholder="13-19 digit test number"
+                                           inputmode="numeric"
+                                           maxlength="23"
+                                           disabled
+                                           required>
+                                </div>
+
+                                <div class="row">
+
+                                    <div class="col-md-6 mb-3">
+
+                                        <label class="form-label">
+                                            Expiry Date (MM/YY)
+                                        </label>
+
+                                        <input type="text"
+                                               name="expiryDate"
+                                               id="expiryDate"
+                                               class="form-control"
+                                               placeholder="12/28"
+                                               pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+                                               maxlength="5"
+                                               disabled
+                                               required>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+
+                                        <label class="form-label">
+                                            CVV
+                                        </label>
+
+                                        <input type="password"
+                                               name="cvv"
+                                               id="cvv"
+                                               class="form-control"
+                                               placeholder="123"
+                                               inputmode="numeric"
+                                               maxlength="4"
+                                               disabled
+                                               required>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- BANK TRANSFER DETAILS -->
+                            <div id="bankDetails"
+                                 class="payment-section mt-3">
+
+                                <h5 class="mb-3">
+                                    Bank Transfer Details
+                                </h5>
+
+                                <div class="alert alert-info">
+
+                                    <strong>BookHaven Demo Bank Account</strong>
+
+                                    <hr>
+
+                                    Bank Name: BookHaven Demo Bank<br>
+                                    Account Name: BookHaven (Simulation)<br>
+                                    Account Number: DEMO-0000<br>
+                                    Branch: Demo Branch<br>
+
+                                    <hr>
+
+                                    These are fictional details for demonstration.
+                                    No actual bank transfer will occur.
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Account Holder Name
+                                    </label>
+
+                                    <input type="text"
+                                           name="accountHolderName"
+                                           id="accountHolderName"
+                                           class="form-control"
+                                           disabled
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Bank Name
+                                    </label>
+
+                                    <input type="text"
+                                           name="bankName"
+                                           id="bankName"
+                                           class="form-control"
+                                           disabled
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Last Four Account Digits
+                                    </label>
+
+                                    <input type="text"
+                                           name="accountNumber"
+                                           id="accountNumber"
+                                           class="form-control"
+                                           maxlength="4"
+                                           pattern="[0-9]{4}"
+                                           inputmode="numeric"
+                                           disabled
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Transfer Reference Number
+                                    </label>
+
+                                    <input type="text"
+                                           name="transferReference"
+                                           id="transferReference"
+                                           class="form-control"
+                                           disabled
+                                           required>
+                                </div>
+
+                            </div>
+
+                            <!-- CASH ON DELIVERY DETAILS -->
+                            <div id="cashDetails"
+                                 class="payment-section mt-3">
+
+                                <h5 class="mb-3">
+                                    Cash on Delivery
+                                </h5>
+
+                                <div class="alert alert-success">
+
+                                    Your order will be placed successfully.
+
+                                    You can pay the delivery person when
+                                    your books arrive.
+
+                                    Please make sure your delivery address
+                                    and contact number are correct.
+
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <!-- BUTTONS -->
+                            <div class="d-flex justify-content-between">
+
+                                <a th:href="@{/cart}"
+                                   class="btn btn-secondary">
+
+                                    Back to Cart
+
+                                </a>
+
+                                <button type="submit"
+                                        class="btn btn-success">
+
+                                    Confirm and Pay
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="text-center mt-3">
+
+                <a th:href="@{/books}"
+                   class="text-decoration-none">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function showPaymentDetails() {
+
+    const cardDetails = document.getElementById("cardDetails");
+    const bankDetails = document.getElementById("bankDetails");
+    const cashDetails = document.getElementById("cashDetails");
+
+    const cardRadio = document.getElementById("card");
+    const bankRadio = document.getElementById("bank");
+    const cashRadio = document.getElementById("cash");
+
+    cardDetails.style.display = "none";
+    bankDetails.style.display = "none";
+    cashDetails.style.display = "none";
+
+    // Enable or disable payment fields
+    document.querySelectorAll(
+        "#cardDetails input, #bankDetails input"
+    ).forEach(input => {
+        input.disabled = true;
+    });
+
+    if (cardRadio.checked) {
+
+        cardDetails.style.display = "block";
+
+        document.querySelectorAll(
+            "#cardDetails input"
+        ).forEach(input => {
+            input.disabled = false;
+        });
+
+    } else if (bankRadio.checked) {
+
+        bankDetails.style.display = "block";
+
+        document.querySelectorAll(
+            "#bankDetails input"
+        ).forEach(input => {
+            input.disabled = false;
+        });
+
+    } else if (cashRadio.checked) {
+
+        cashDetails.style.display = "block";
+
+    }
+}
+
+</script>
+
+</body>
+</html>

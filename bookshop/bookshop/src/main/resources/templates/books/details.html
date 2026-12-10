@@ -1,0 +1,605 @@
+
+<!DOCTYPE html>
+<html lang="en"
+xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Details | BookHaven</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <!-- Custom CSS -->
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	
+	<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        .book-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 35px;
+            margin-top: 50px;
+        }
+
+        .book-cover {
+            width: 100%;
+            max-height: 450px;
+            object-fit: contain;
+            border-radius: 10px;
+            background-color: #f1f3f2;
+            padding: 20px;
+        }
+
+        .book-title {
+            color: #173f35;
+            font-weight: bold;
+        }
+
+        .book-price {
+            color: #198754;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .btn-book {
+            background-color: #173f35;
+            color: white;
+        }
+
+        .btn-book:hover {
+            background-color: #245c4c;
+            color: white;
+        }
+
+        .stock-available {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .stock-unavailable {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+	<!-- Navigation Bar -->
+	<nav class="navbar navbar-expand-lg navbar-dark">
+	    <div class="container">
+
+	        <a class="navbar-brand fw-bold" href="/">
+	            BookHaven
+	        </a>
+
+	        <button class="navbar-toggler"
+	                type="button"
+	                data-bs-toggle="collapse"
+	                data-bs-target="#navbarMenu">
+
+	            <span class="navbar-toggler-icon"></span>
+
+	        </button>
+
+	        <div class="collapse navbar-collapse"
+	             id="navbarMenu">
+
+	            <ul class="navbar-nav ms-auto">
+
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/" data-nav="home">
+	                        Home
+	                    </a>
+	                </li>
+
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/books" data-nav="books">
+	                        Books
+	                    </a>
+	                </li>
+
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/categories" data-nav="categories">
+	                        Categories
+	                    </a>
+	                </li>
+					
+					<li class="nav-item">
+					    <a class="nav-link" th:href="@{/about}" data-nav="about">
+					        About Us
+					    </a>
+					</li>
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/cart" data-nav="cart">
+	                        Cart
+	                    </a>
+	                </li>
+
+					<li class="nav-item" sec:authorize="!isAuthenticated()">
+					    <a class="nav-link" th:href="@{/login}" data-nav="login">
+					        Login
+					    </a>
+					</li>
+					
+					<!-- Customer Profile Dropdown -->
+					<li class="nav-item dropdown"
+					    sec:authorize="hasRole('CUSTOMER')">
+
+					    <a class="nav-link dropdown-toggle"
+					       href="#"
+					       id="customerProfileDropdown"
+					       role="button"
+					       data-bs-toggle="dropdown"
+					       aria-expanded="false">
+
+					        <i class="bi bi-person-circle fs-5"></i>
+					    </a>
+
+					    <ul class="dropdown-menu dropdown-menu-end"
+					        aria-labelledby="customerProfileDropdown">
+
+					        <li>
+					            <a class="dropdown-item"
+					               th:href="@{/change-password}">
+
+					                <i class="bi bi-key me-2"></i>
+					                Change Password
+
+					            </a>
+					        </li>
+
+					        <li><hr class="dropdown-divider"></li>
+
+					        <li>
+					            <form th:action="@{/logout}" method="post">
+
+					                <button type="submit" class="dropdown-item">
+
+					                    <i class="bi bi-box-arrow-right me-2"></i>
+					                    Logout
+
+					                </button>
+
+					            </form>
+					        </li>
+
+					    </ul>
+
+					</li>
+
+					<!-- Logout for Admin and Super Admin -->
+					<li class="nav-item"
+					    sec:authorize="hasAnyRole('ADMIN', 'SUPER_ADMIN')">
+
+					    <form th:action="@{/logout}" method="post" class="d-inline">
+
+					        <button type="submit" class="nav-link btn btn-link">
+					            Logout
+					        </button>
+
+					    </form>
+
+					</li>
+
+					
+					<li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+					    <a class="nav-link" th:href="@{/my-orders}" data-nav="orders">
+					        My Orders
+					    </a>
+					</li>
+					<!-- Admin Dashboard -->
+					<li class="nav-item" sec:authorize="hasRole('ADMIN')">
+					    <a class="nav-link" th:href="@{/admin}" data-nav="admin">
+					        Admin Dashboard
+					    </a>
+					</li>
+
+					<!-- Super Admin Dashboard -->
+					<li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
+					    <a class="nav-link" th:href="@{/super-admin/dashboard}" data-nav="super-admin">
+					        Super Admin Dashboard
+					    </a>
+					</li>
+
+	            </ul>
+
+	        </div>
+	    </div>
+	</nav>
+
+
+
+    <!-- Book Details -->
+    <div class="container">
+
+        <div class="book-container shadow-sm">
+
+            <div class="row g-5">
+
+                <!-- Book Image -->
+                <div class="col-md-5">
+
+                    <img th:if="${book.image != null and !book.image.isEmpty()}"
+                         th:src="${book.image}"
+                         th:alt="${book.title}"
+                         class="book-cover">
+
+                    <div th:unless="${book.image != null and !book.image.isEmpty()}"
+                         class="book-cover d-flex align-items-center justify-content-center">
+
+                        <h5 class="text-muted">
+                            No Book Cover Available
+                        </h5>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Book Information -->
+                <div class="col-md-7">
+
+                    <h2 class="book-title"
+                        th:text="${book.title}">
+                    </h2>
+
+                    <p class="text-muted fs-5">
+                        By
+                        <span th:text="${book.author}"></span>
+                    </p>
+
+                    <hr>
+					
+					<!-- Average Book Rating -->
+					<div class="mt-3 mb-3">
+
+					    <h5 class="text-warning">
+					        <span th:if="${averageRating != null}"
+					              th:text="${'★'.repeat(T(java.lang.Math).round(averageRating))}">
+					        </span>
+
+					        <span th:if="${averageRating != null}"
+					              th:text="${'☆'.repeat(5 - T(java.lang.Math).round(averageRating))}">
+					        </span>
+
+					        <span th:if="${averageRating == null}">
+					            ☆☆☆☆☆
+					        </span>
+					    </h5>
+
+					    <p class="text-muted">
+					        <strong th:text="${averageRating != null ? #numbers.formatDecimal(averageRating, 1, 1) : 'No ratings yet'}"></strong>
+					        <span th:text="'(' + ${reviewCount} + ' reviews)'"></span>
+					    </p>
+
+					</div>
+
+                    <p>
+                        <strong>Category:</strong>
+
+                        <span th:if="${book.category != null}"
+                              th:text="${book.category.name}">
+                        </span>
+
+                        <span th:unless="${book.category != null}">
+                            Not categorized
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Book ID:</strong>
+                        <span th:text="${book.id}"></span>
+                    </p>
+
+                    <h3 class="book-price"
+                        th:text="'Rs. ' + ${book.price}">
+                    </h3>
+
+                    <hr>
+
+                    <h5>Book Description</h5>
+
+                    <p class="text-muted"
+                       th:if="${book.description != null and !book.description.isEmpty()}"
+                       th:text="${book.description}">
+                    </p>
+
+                    <p class="text-muted"
+                       th:unless="${book.description != null and !book.description.isEmpty()}">
+                        No description available for this book.
+                    </p>
+
+                    <hr>
+
+                    <!-- Stock Information -->
+                    <div th:if="${book.stock > 0}">
+
+                        <p class="stock-available">
+                            <span th:text="${book.stock}"></span>
+                            copies available
+                        </p>
+
+                    </div>
+
+                    <div th:unless="${book.stock > 0}">
+
+                        <p class="stock-unavailable">
+                            Currently Out of Stock
+                        </p>
+
+                    </div>
+
+
+                    <!-- Add to Cart Form -->
+                    <form th:if="${book.stock > 0}"
+                          th:action="@{/cart/add}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="bookId"
+                               th:value="${book.id}">
+
+                        <div class="mb-3">
+
+                            <label for="quantity"
+                                   class="form-label">
+                                Select Quantity
+                            </label>
+
+                            <input type="number"
+                                   id="quantity"
+                                   name="quantity"
+                                   class="form-control"
+                                   value="1"
+                                   min="1"
+                                   th:max="${book.stock}"
+                                   required
+                                   style="max-width: 120px;">
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-book btn-lg">
+                            Add to Cart
+                        </button>
+
+                    </form>
+
+                    <a th:href="@{/books}"
+                       class="btn btn-outline-secondary mt-3">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+	
+	<!-- Customer Reviews and Ratings -->
+	<div class="container mt-5 mb-5">
+	    <div class="book-container shadow-sm">
+
+	        <h3 class="book-title mb-4">Customer Reviews & Ratings</h3>
+
+	        <!-- Success Message -->
+	        <div th:if="${successMessage}"
+	             class="alert alert-success"
+	             th:text="${successMessage}">
+	        </div>
+
+	        <!-- Error Message -->
+	        <div th:if="${errorMessage}"
+	             class="alert alert-danger"
+	             th:text="${errorMessage}">
+	        </div>
+
+	        <!-- Review Form -->
+	        <h5 class="mb-3">Write Your Review</h5>
+
+	        <form th:action="@{/reviews/add}" method="post">
+
+	            <input type="hidden"
+	                   name="bookId"
+	                   th:value="${book.id}">
+
+	            <div class="mb-3">
+	                <label for="rating" class="form-label">
+	                    Your Rating
+	                </label>
+
+	                <select id="rating"
+	                        name="rating"
+	                        class="form-select"
+	                        required
+	                        style="max-width: 250px;">
+	                    <option value="">Select Rating</option>
+	                    <option value="5">★★★★★ - Excellent</option>
+	                    <option value="4">★★★★ - Very Good</option>
+	                    <option value="3">★★★ - Good</option>
+	                    <option value="2">★★ - Fair</option>
+	                    <option value="1">★ - Poor</option>
+	                </select>
+	            </div>
+
+	            <div class="mb-3">
+	                <label for="comment" class="form-label">
+	                    Your Comment
+	                </label>
+
+	                <textarea id="comment"
+	                          name="comment"
+	                          class="form-control"
+	                          rows="4"
+	                          maxlength="1000"
+	                          placeholder="Share your thoughts about this book..."
+	                          required></textarea>
+	            </div>
+
+	            <button type="submit" class="btn btn-book">
+	                Submit Review
+	            </button>
+	        </form>
+
+	        <hr class="my-4">
+
+	        <!-- Display Existing Reviews -->
+	        <h5 class="mb-3">What Readers Say</h5>
+
+	        <div th:if="${reviews != null and !reviews.isEmpty()}">
+
+				<div th:each="review : ${reviews}"
+				     class="border rounded p-3 mb-3">
+
+				    <h6 class="mb-1"
+				        th:text="${review.user.name}">
+				        Customer Name
+				    </h6>
+
+				    <p class="text-warning mb-2"
+				       th:text="${'★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)}">
+				        ★★★★★
+				    </p>
+
+				    <p class="mb-1"
+				       th:text="${review.comment}">
+				        Customer comment
+				    </p>
+
+				    <small class="text-muted"
+				           th:text="${review.reviewDate}">
+				        Review date
+				    </small>
+
+				    <!-- Edit and Delete Buttons -->
+				    <div class="mt-3"
+					th:if="${currentUserEmail != null
+					and currentUserEmail == review.user.email}">
+
+				        <!-- Edit Review Form -->
+				        <form th:action="@{/reviews/update}"
+				              method="post"
+				              class="mb-2">
+
+				            <input type="hidden"
+				                   name="reviewId"
+				                   th:value="${review.id}">
+
+				            <input type="hidden"
+				                   name="bookId"
+				                   th:value="${book.id}">
+
+				            <div class="mb-2">
+				                <label class="form-label">Update Rating</label>
+
+				                <select name="rating"
+				                        class="form-select"
+				                        required
+				                        style="max-width: 200px;">
+
+				                    <option value="5"
+				                            th:selected="${review.rating == 5}">
+				                        5 Stars
+				                    </option>
+
+				                    <option value="4"
+				                            th:selected="${review.rating == 4}">
+				                        4 Stars
+				                    </option>
+
+				                    <option value="3"
+				                            th:selected="${review.rating == 3}">
+				                        3 Stars
+				                    </option>
+
+				                    <option value="2"
+				                            th:selected="${review.rating == 2}">
+				                        2 Stars
+				                    </option>
+
+				                    <option value="1"
+				                            th:selected="${review.rating == 1}">
+				                        1 Star
+				                    </option>
+
+				                </select>
+				            </div>
+
+				            <div class="mb-2">
+				                <label class="form-label">Update Comment</label>
+
+				                <textarea name="comment"
+				                          class="form-control"
+				                          rows="2"
+				                          maxlength="1000"
+				                          required
+				                          th:text="${review.comment}">
+				                </textarea>
+				            </div>
+
+				            <button type="submit"
+				                    class="btn btn-sm btn-primary">
+				                Update Review
+				            </button>
+
+				        </form>
+
+				        <!-- Delete Review Form -->
+				        <form th:action="@{/reviews/delete}"
+				              method="post"
+				              onsubmit="return confirm('Are you sure you want to delete this review?');">
+
+				            <input type="hidden"
+				                   name="reviewId"
+				                   th:value="${review.id}">
+
+				            <input type="hidden"
+				                   name="bookId"
+				                   th:value="${book.id}">
+
+				            <button type="submit"
+				                    class="btn btn-sm btn-danger">
+				                Delete Review
+				            </button>
+
+				        </form>
+
+				    </div>
+
+				</div>
+	        </div>
+
+	        <div th:if="${reviews == null or reviews.isEmpty()}"
+	             class="text-muted">
+	            No reviews yet. Be the first to review this book!
+	        </div>
+
+	    </div>
+	</div>
+	
+    <!-- Footer -->
+    <footer class="text-center text-white mt-5 py-4"
+            style="background-color: #173f35;">
+
+        <p class="mb-0">
+            &copy; 2026 BookHaven. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+	<script th:src="@{/js/app.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en"
+xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | BookHaven</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	
+	<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        .cart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 40px;
+        }
+
+        .page-title {
+            color: #173f35;
+            font-weight: bold;
+        }
+
+        .book-image {
+            width: 75px;
+            height: 95px;
+            object-fit: contain;
+            background: #f1f3f2;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .total-price {
+            color: #198754;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .btn-book {
+            background-color: #173f35;
+            color: white;
+        }
+
+        .btn-book:hover {
+            background-color: #245c4c;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+	<!-- Navigation Bar -->
+	<nav class="navbar navbar-expand-lg navbar-dark">
+	    <div class="container">
+
+	        <a class="navbar-brand fw-bold" href="/">
+	            BookHaven
+	        </a>
+
+	        <button class="navbar-toggler"
+	                type="button"
+	                data-bs-toggle="collapse"
+	                data-bs-target="#navbarMenu">
+
+	            <span class="navbar-toggler-icon"></span>
+
+	        </button>
+
+	        <div class="collapse navbar-collapse"
+	             id="navbarMenu">
+
+	            <ul class="navbar-nav ms-auto">
+
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/" data-nav="home">
+	                        Home
+	                    </a>
+	                </li>
+
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/books" data-nav="books">
+	                        Books
+	                    </a>
+	                </li>
+
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/categories" data-nav="categories">
+	                        Categories
+	                    </a>
+	                </li>
+					
+					<li class="nav-item">
+					    <a class="nav-link" th:href="@{/about}" data-nav="about">
+					        About Us
+					    </a>
+					</li>
+	                <li class="nav-item">
+	                    <a class="nav-link" href="/cart" data-nav="cart">
+	                        Cart
+	                    </a>
+	                </li>
+
+					<li class="nav-item" sec:authorize="!isAuthenticated()">
+					    <a class="nav-link" th:href="@{/login}" data-nav="login">
+					        Login
+					    </a>
+					</li>
+					
+					<!-- Customer Profile Dropdown -->
+					<li class="nav-item dropdown"
+					    sec:authorize="hasRole('CUSTOMER')">
+
+					    <a class="nav-link dropdown-toggle"
+					       href="#"
+					       id="customerProfileDropdown"
+					       role="button"
+					       data-bs-toggle="dropdown"
+					       aria-expanded="false">
+
+					        <i class="bi bi-person-circle fs-5"></i>
+					    </a>
+
+					    <ul class="dropdown-menu dropdown-menu-end"
+					        aria-labelledby="customerProfileDropdown">
+
+					        <li>
+					            <a class="dropdown-item"
+					               th:href="@{/change-password}">
+
+					                <i class="bi bi-key me-2"></i>
+					                Change Password
+
+					            </a>
+					        </li>
+
+					        <li><hr class="dropdown-divider"></li>
+
+					        <li>
+					            <form th:action="@{/logout}" method="post">
+
+					                <button type="submit" class="dropdown-item">
+
+					                    <i class="bi bi-box-arrow-right me-2"></i>
+					                    Logout
+
+					                </button>
+
+					            </form>
+					        </li>
+
+					    </ul>
+
+					</li>
+
+					<!-- Logout for Admin and Super Admin -->
+					<li class="nav-item"
+					    sec:authorize="hasAnyRole('ADMIN', 'SUPER_ADMIN')">
+
+					    <form th:action="@{/logout}" method="post" class="d-inline">
+
+					        <button type="submit" class="nav-link btn btn-link">
+					            Logout
+					        </button>
+
+					    </form>
+
+					</li>
+
+					
+					<li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+					    <a class="nav-link" th:href="@{/my-orders}" data-nav="orders">
+					        My Orders
+					    </a>
+					</li>
+					<!-- Admin Dashboard -->
+					<li class="nav-item" sec:authorize="hasRole('ADMIN')">
+					    <a class="nav-link" th:href="@{/admin}" data-nav="admin">
+					        Admin Dashboard
+					    </a>
+					</li>
+
+					<!-- Super Admin Dashboard -->
+					<li class="nav-item" sec:authorize="hasRole('SUPER_ADMIN')">
+					    <a class="nav-link" th:href="@{/super-admin/dashboard}" data-nav="super-admin">
+					        Super Admin Dashboard
+					    </a>
+					</li>
+
+	            </ul>
+
+	        </div>
+	    </div>
+	</nav>
+
+
+
+    <!-- Shopping Cart -->
+    <div class="container">
+
+        <div class="cart-container shadow-sm">
+
+            <h2 class="page-title mb-4">
+                My Shopping Cart
+            </h2>
+
+
+            <!-- Cart Has Items -->
+            <div th:if="${not #lists.isEmpty(cartItems)}">
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Book</th>
+                                <th>Author</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+								<th>Remove</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="item : ${cartItems}">
+
+                                <td>
+
+                                    <div class="d-flex align-items-center gap-3">
+
+                                        <img th:if="${item.book.image != null and !item.book.image.isEmpty()}"
+                                             th:src="${item.book.image}"
+                                             class="book-image"
+                                             th:alt="${item.book.title}">
+
+                                        <div th:unless="${item.book.image != null and !item.book.image.isEmpty()}"
+                                             class="book-image d-flex align-items-center justify-content-center">
+
+                                            <small class="text-muted">No image</small>
+
+                                        </div>
+
+                                        <span class="fw-bold"
+                                              th:text="${item.book.title}">
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                                <td th:text="${item.book.author}"></td>
+
+                                <td th:text="'Rs. ' + ${item.book.price}"></td>
+
+								<td>
+								    <form th:action="@{/cart/update}" method="post"
+								          class="d-flex align-items-center gap-2">
+
+								        <input type="hidden"
+								               name="cartItemId"
+								               th:value="${item.id}">
+
+								        <input type="number"
+								               name="quantity"
+								               th:value="${item.quantity}"
+								               min="1"
+								               th:max="${item.book.stock}"
+								               class="form-control"
+								               style="width: 80px;"
+								               required>
+
+								        <button type="submit" class="btn btn-sm btn-success">
+								            Update
+								        </button>
+								    </form>
+								</td>
+
+								<td>
+								    <form th:action="@{/cart/remove}" method="post">
+
+								        <input type="hidden"
+								               name="cartItemId"
+								               th:value="${item.id}">
+
+								        <button type="submit"
+								                class="btn btn-sm btn-danger"
+								                onclick="return confirm('Remove this book from your cart?')">
+								            Remove
+								        </button>
+
+								    </form>
+								</td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- Cart Total -->
+                <div class="text-end mt-4">
+
+                    <h5>Grand Total</h5>
+
+                    <p class="total-price"
+                       th:text="'Rs. ' + ${cartTotal}">
+                    </p>
+
+                    <p class="text-muted">
+                        Delivery charges, if any, will be calculated at checkout.
+                    </p>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+
+                    <a th:href="@{/books}"
+                       class="btn btn-outline-secondary">
+                        Continue Shopping
+                    </a>
+
+					<a th:href="@{/checkout}" class="btn btn-success">
+					    Proceed to Checkout
+					</a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Empty Cart -->
+            <div th:if="${#lists.isEmpty(cartItems)}"
+                 class="text-center py-5">
+
+                <h4>Your shopping cart is empty!</h4>
+
+                <p class="text-muted">
+                    You haven't added any books to your cart yet.
+                </p>
+
+                <a th:href="@{/books}"
+                   class="btn btn-book mt-3">
+                    Browse Books
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="text-center text-white mt-5 py-4"
+            style="background-color: #173f35;">
+
+        <p class="mb-0">
+            &copy; 2026 BookHaven. All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+	<script th:src="@{/js/app.js}"></script>
+
+</body>
+</html>
