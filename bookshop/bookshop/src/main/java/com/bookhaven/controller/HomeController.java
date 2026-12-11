@@ -20,7 +20,7 @@ public class HomeController {
     public String home(Model model) {
 
         model.addAttribute("categories",
-                categoryService.getAllCategories());
+                categoryService.getActiveCategories());
 
         return "index";
     }

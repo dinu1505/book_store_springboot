@@ -57,11 +57,18 @@ public class BookService {
         throw new RuntimeException("Book not found with ID: " + id);
     }
 
-    // Delete a book
+ // Soft delete a book
     public void deleteBook(Long id) {
-        bookRepository.deleteById(id);
-    }
 
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Book not found with ID: " + id));
+
+        book.setActive(false);
+
+        bookRepository.save(book);
+    }
+    
     // Search books by title
     public List<Book> searchByTitle(String title) {
         return bookRepository.findByTitleContainingIgnoreCase(title);
@@ -82,5 +89,36 @@ public class BookService {
     // Find books by category
     public List<Book> getBooksByCategory(Long categoryId) {
         return bookRepository.findByCategory_Id(categoryId);
+    }
+    
+ // Get only active books for customers
+    public List<Book> getActiveBooks() {
+        return bookRepository.findByActiveTrue();
+    }
+
+    // Get an active book by ID
+    public Optional<Book> getActiveBookById(Long id) {
+        return bookRepository.findByIdAndActiveTrue(id);
+    }
+
+    // Search only active books
+    public List<Book> searchActiveBooks(String keyword) {
+        return bookRepository
+                .findByActiveTrueAndTitleContainingIgnoreCaseOrActiveTrueAndAuthorContainingIgnoreCase(
+                        keyword, keyword);
+    }
+
+    // Get active books by category
+    public List<Book> getActiveBooksByCategory(Long categoryId) {
+        return bookRepository.findByActiveTrueAndCategory_Id(categoryId);
+    }
+    
+    public void restoreBook(Long id) {
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Book not found with ID: " + id));
+
+        book.setActive(true);
+        bookRepository.save(book);
     }
 }

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -8,43 +7,54 @@
 
     <title>Secure Payment - BookHaven</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
 
     <style>
         .payment-section {
             display: none;
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid #dee2e6;
+            background: var(--bh-bg, #f8f9fa);
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid var(--bh-border, #dee2e6);
         }
 
         .payment-method-card {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 15px;
+            background: var(--bh-surface, #ffffff);
+            border: 1px solid var(--bh-border, #dee2e6);
+            border-radius: 10px;
+            padding: 16px 18px;
             margin-bottom: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
         .payment-method-card:hover {
-            border-color: #198754;
+            border-color: var(--bh-secondary, #198754);
+            box-shadow: var(--bh-shadow-sm, 0 4px 12px rgba(0, 0, 0, 0.05));
         }
 
         .section-title {
-            color: #14532d;
-            font-weight: 600;
+            color: var(--bh-primary, #14532d);
+            font-weight: 700;
         }
     </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
     <div class="container">
-        <a class="navbar-brand" th:href="@{/books}">
+        <a class="navbar-brand fw-bold d-flex align-items-center" th:href="@{/books}">
+            <i class="bi bi-book-half me-2 text-warning"></i>
             BookHaven
         </a>
     </div>
@@ -56,13 +66,15 @@
 
         <div class="col-lg-9">
 
-            <div class="card shadow">
+            <div class="card shadow-sm">
 
-                <div class="card-header bg-success text-white">
-                    <h4 class="mb-0">BookHaven Simulated Payment Gateway</h4>
+                <div class="card-header">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="bi bi-shield-lock me-2"></i>BookHaven Simulated Payment Gateway
+                    </h4>
                 </div>
 
-                <div class="card-body">
+                <div class="card-body p-4 p-md-5">
 
                     <!-- Error Message -->
                     <div th:if="${errorMessage}"
@@ -72,11 +84,11 @@
 
                     <!-- Empty Cart -->
                     <div th:if="${#lists.isEmpty(cartItems)}"
-                         class="alert alert-warning">
+                         class="alert alert-warning mb-0">
 
                         Your shopping cart is empty.
 
-                        <a th:href="@{/books}">
+                        <a th:href="@{/books}" class="alert-link">
                             Continue shopping
                         </a>
                     </div>
@@ -128,7 +140,7 @@
 
                             </div>
 
-                            <hr>
+                            <hr class="my-4">
 
                             <!-- DELIVERY INFORMATION -->
                             <h5 class="section-title mb-3">
@@ -190,7 +202,7 @@
 
                             </div>
 
-                            <hr>
+                            <hr class="my-4">
 
                             <!-- ORDER SUMMARY -->
                             <h5 class="section-title mb-3">
@@ -199,7 +211,7 @@
 
                             <div class="table-responsive">
 
-                                <table class="table table-bordered table-striped">
+                                <table class="table table-hover align-middle">
 
                                     <thead>
                                         <tr>
@@ -214,7 +226,7 @@
 
                                         <tr th:each="item : ${cartItems}">
 
-                                            <td th:text="${item.book.title}">
+                                            <td class="fw-semibold" th:text="${item.book.title}">
                                             </td>
 
                                             <td>
@@ -226,7 +238,7 @@
                                             <td th:text="${item.quantity}">
                                             </td>
 
-                                            <td>
+                                            <td class="fw-semibold">
                                                 Rs.
                                                 <span th:text="${item.book.price.multiply(new java.math.BigDecimal(item.quantity))}">
                                                 </span>
@@ -240,9 +252,10 @@
 
                             </div>
 
-                            <div class="text-end mb-4">
+                            <div class="p-3 rounded-3 mt-3 mb-4 text-end"
+                                 style="background-color: var(--bh-soft-green); border: 1px solid var(--bh-border);">
 
-                                <h4 class="text-success">
+                                <h4 class="mb-0 fw-bold" style="color: var(--bh-secondary);">
                                     Total Amount: Rs.
 
                                     <span th:text="${cartTotal}">
@@ -251,7 +264,7 @@
 
                             </div>
 
-                            <hr>
+                            <hr class="my-4">
 
                             <!-- PAYMENT METHOD -->
                             <h5 class="section-title mb-3">
@@ -260,7 +273,7 @@
 
                             <div class="payment-method-card">
 
-                                <div class="form-check">
+                                <div class="form-check mb-0">
 
                                     <input class="form-check-input"
                                            type="radio"
@@ -270,10 +283,10 @@
                                            required
                                            onchange="showPaymentDetails()">
 
-                                    <label class="form-check-label"
+                                    <label class="form-check-label w-100"
                                            for="card">
 
-                                        <strong>Credit / Debit Card</strong>
+                                        <strong><i class="bi bi-credit-card me-2"></i>Credit / Debit Card</strong>
 
                                         <small class="text-muted d-block">
                                             Simulated card payment
@@ -287,7 +300,7 @@
 
                             <div class="payment-method-card">
 
-                                <div class="form-check">
+                                <div class="form-check mb-0">
 
                                     <input class="form-check-input"
                                            type="radio"
@@ -296,10 +309,10 @@
                                            value="BANK_TRANSFER"
                                            onchange="showPaymentDetails()">
 
-                                    <label class="form-check-label"
+                                    <label class="form-check-label w-100"
                                            for="bank">
 
-                                        <strong>Bank Transfer</strong>
+                                        <strong><i class="bi bi-bank me-2"></i>Bank Transfer</strong>
 
                                         <small class="text-muted d-block">
                                             Simulated bank transfer
@@ -313,7 +326,7 @@
 
                             <div class="payment-method-card">
 
-                                <div class="form-check">
+                                <div class="form-check mb-0">
 
                                     <input class="form-check-input"
                                            type="radio"
@@ -322,10 +335,10 @@
                                            value="CASH_ON_DELIVERY"
                                            onchange="showPaymentDetails()">
 
-                                    <label class="form-check-label"
+                                    <label class="form-check-label w-100"
                                            for="cash">
 
-                                        <strong>Cash on Delivery</strong>
+                                        <strong><i class="bi bi-cash-coin me-2"></i>Cash on Delivery</strong>
 
                                         <small class="text-muted d-block">
                                             Pay when your books arrive
@@ -341,11 +354,12 @@
                             <div id="cardDetails"
                                  class="payment-section mt-3">
 
-                                <h5 class="mb-3">
+                                <h5 class="mb-3 fw-bold">
                                     Card Payment Details
                                 </h5>
 
-                                <div class="alert alert-info">
+                                <div class="alert alert-info small">
+                                    <i class="bi bi-info-circle me-1"></i>
                                     Simulation only. Do not enter real card
                                     information.
                                 </div>
@@ -425,11 +439,11 @@
                             <div id="bankDetails"
                                  class="payment-section mt-3">
 
-                                <h5 class="mb-3">
+                                <h5 class="mb-3 fw-bold">
                                     Bank Transfer Details
                                 </h5>
 
-                                <div class="alert alert-info">
+                                <div class="alert alert-info small">
 
                                     <strong>BookHaven Demo Bank Account</strong>
 
@@ -512,11 +526,11 @@
                             <div id="cashDetails"
                                  class="payment-section mt-3">
 
-                                <h5 class="mb-3">
+                                <h5 class="mb-3 fw-bold">
                                     Cash on Delivery
                                 </h5>
 
-                                <div class="alert alert-success">
+                                <div class="alert alert-success small mb-0">
 
                                     Your order will be placed successfully.
 
@@ -530,22 +544,22 @@
 
                             </div>
 
-                            <hr>
+                            <hr class="my-4">
 
                             <!-- BUTTONS -->
-                            <div class="d-flex justify-content-between">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
 
                                 <a th:href="@{/cart}"
-                                   class="btn btn-secondary">
+                                   class="btn btn-outline-secondary px-4">
 
-                                    Back to Cart
+                                    <i class="bi bi-arrow-left me-1"></i>Back to Cart
 
                                 </a>
 
                                 <button type="submit"
-                                        class="btn btn-success">
+                                        class="btn btn-success px-4">
 
-                                    Confirm and Pay
+                                    <i class="bi bi-check-circle me-1"></i>Confirm and Pay
 
                                 </button>
 
@@ -562,7 +576,8 @@
             <div class="text-center mt-3">
 
                 <a th:href="@{/books}"
-                   class="text-decoration-none">
+                   class="text-decoration-none fw-medium"
+                   style="color: var(--bh-primary);">
 
                     Continue Shopping
 
@@ -575,6 +590,206 @@
     </div>
 
 </div>
+
+<!-- Professional Footer -->
+<footer class="bookhaven-footer mt-5">
+
+    <div class="container py-5">
+
+        <div class="row g-4">
+
+            <!-- About BookHaven -->
+            <div class="col-lg-4 col-md-6">
+
+                <h4 class="footer-heading">
+                    <i class="bi bi-book-half me-2"></i>
+                    BookHaven
+                </h4>
+
+                <p class="footer-text mt-3">
+                    Your little haven for big adventures.
+                    Discover amazing books, explore new authors
+                    and enjoy the wonderful world of reading
+                    with BookHaven.
+                </p>
+
+                <div class="footer-social mt-3">
+                    <a href="#" aria-label="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+
+                    <a href="#" aria-label="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="#" aria-label="Twitter">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-6">
+
+                <h5 class="footer-heading">
+                    Quick Links
+                </h5>
+
+                <ul class="footer-links mt-3">
+
+                    <li>
+                        <a th:href="@{/}">
+                            <i class="bi bi-chevron-right"></i>
+                            Home
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/books}">
+                            <i class="bi bi-chevron-right"></i>
+                            Browse Books
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/categories}">
+                            <i class="bi bi-chevron-right"></i>
+                            Categories
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/about}">
+                            <i class="bi bi-chevron-right"></i>
+                            About Us
+                        </a>
+                    </li>
+
+                    <li sec:authorize="hasRole('CUSTOMER')">
+                        <a th:href="@{/my-orders}">
+                            <i class="bi bi-chevron-right"></i>
+                            My Orders
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- Customer Support -->
+            <div class="col-lg-3 col-md-6">
+
+                <h5 class="footer-heading">
+                    Customer Support
+                </h5>
+
+                <ul class="footer-links mt-3">
+
+                    <li>
+                        <a th:href="@{/contact}">
+                            <i class="bi bi-chevron-right"></i>
+                            Contact Us
+                        </a>
+                    </li>
+
+                    <li sec:authorize="hasRole('CUSTOMER')">
+                        <a th:href="@{/complaints}">
+                            <i class="bi bi-chevron-right"></i>
+                            Submit a Complaint
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/login}"
+                           sec:authorize="!isAuthenticated()">
+                            <i class="bi bi-chevron-right"></i>
+                            Login
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/register}"
+                           sec:authorize="!isAuthenticated()">
+                            <i class="bi bi-chevron-right"></i>
+                            Create an Account
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- Shop Information -->
+            <div class="col-lg-3 col-md-6">
+
+                <h5 class="footer-heading">
+                    Shop Information
+                </h5>
+
+                <ul class="footer-info mt-3">
+
+                    <li>
+                        <i class="bi bi-shop me-2"></i>
+                        BookHaven Online Book Shop
+                    </li>
+
+                    <li>
+                        <i class="bi bi-envelope me-2"></i>
+                        <a href="mailto:support@bookhaven.com">
+                            support@bookhaven.com
+                        </a>
+                    </li>
+
+                    <li>
+                        <i class="bi bi-clock me-2"></i>
+                        Online Shopping: 24/7
+                    </li>
+
+                    <li>
+                        <i class="bi bi-truck me-2"></i>
+                        Islandwide Delivery
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Copyright -->
+    <div class="footer-bottom">
+
+        <div class="container">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">
+                        © 2026 BookHaven. All Rights Reserved.
+                    </p>
+                </div>
+
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <p class="mb-0">
+                        Made with
+                        <i class="bi bi-heart-fill text-danger"></i>
+                        for Book Lovers
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 
 <script>
 

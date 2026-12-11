@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,97 +5,113 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - BookHaven</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
     <style>
         body {
-            background: #f4f7f5;
+            background: var(--bh-bg, #f4f7f5);
             margin: 0;
-            font-family: Arial, sans-serif;
         }
 
         .sidebar {
             width: 250px;
             min-height: 100vh;
-            background: #164734;
+            background: var(--bh-primary, #164734);
             position: fixed;
             top: 0;
             left: 0;
             padding: 25px 15px;
-            color: white;
+            color: #ffffff;
+            z-index: 1020;
         }
 
         .sidebar h3 {
             text-align: center;
-            margin-bottom: 35px;
-            font-weight: bold;
+            margin-bottom: 32px;
+            font-weight: 700;
+            color: #ffffff;
         }
 
         .sidebar a {
-            display: block;
-            color: white;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
             text-decoration: none;
-            padding: 12px 15px;
-            margin-bottom: 7px;
-            border-radius: 6px;
-            transition: 0.3s;
+            padding: 11px 15px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         .sidebar a:hover,
         .sidebar a.active {
-            background: #246b4d;
+            background: var(--bh-secondary, #246b4d);
+            color: #ffffff;
         }
 
         .main-content {
             margin-left: 250px;
-            padding: 30px;
+            padding: 32px;
         }
 
         .page-header {
-            color: #14532d;
+            color: var(--bh-primary, #14532d);
             margin-bottom: 25px;
-            font-weight: bold;
+            font-weight: 700;
         }
 
         .dashboard-card {
             width: 100%;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-            transition: 0.3s;
+            background-color: var(--bh-surface, #ffffff);
+            border: 1px solid var(--bh-border, rgba(27, 67, 50, 0.12));
+            border-radius: 14px;
+            box-shadow: var(--bh-shadow-sm, 0 3px 12px rgba(0, 0, 0, 0.08));
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
         .dashboard-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            box-shadow: var(--bh-shadow-md, 0 10px 24px rgba(27, 67, 50, 0.12));
         }
 
         .dashboard-icon {
-            font-size: 35px;
-            margin-bottom: 15px;
+            font-size: 34px;
+            margin-bottom: 14px;
         }
 
         .dashboard-count {
-            font-weight: bold;
-            margin: 12px 0;
+            font-weight: 700;
+            margin: 10px 0 12px;
         }
 
         .dashboard-card .card-body {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-        }
-
-        .dashboard-card .btn {
-            margin-top: auto;
+            width: 100%;
+            padding: 0;
         }
 
         .dashboard-card p {
             flex-grow: 1;
+        }
+
+        .dashboard-card .btn {
+            margin-top: auto;
+            font-weight: 600;
         }
 
         @media (max-width: 768px) {
@@ -104,11 +119,12 @@
                 width: 100%;
                 min-height: auto;
                 position: relative;
+                padding: 20px 14px;
             }
 
             .main-content {
                 margin-left: 0;
-                padding: 20px;
+                padding: 20px 16px;
             }
         }
     </style>
@@ -120,7 +136,7 @@
 <div class="sidebar">
 
     <h3>
-        <i class="bi bi-book-half"></i> BookHaven
+        <i class="bi bi-book-half text-warning"></i> BookHaven
     </h3>
 
     <a href="/admin" class="active">
@@ -169,7 +185,7 @@
         Contact Messages
     </a>
 
-    <a href="/admin/change-password">
+    <a href="/change-password">
         <i class="bi bi-key me-2"></i>
         Change Password
     </a>
@@ -179,10 +195,24 @@
         View Store
     </a>
 
-    <a href="/logout">
-        <i class="bi bi-box-arrow-right me-2"></i>
-        Logout
-    </a>
+	
+	<form th:action="@{/logout}" method="post">
+
+	    <input type="hidden"
+	           th:if="${_csrf != null}"
+	           th:name="${_csrf.parameterName}"
+	           th:value="${_csrf.token}">
+
+	    <button type="submit"
+	            class="btn text-white w-100 text-start"
+	            style="background: transparent; border: none; padding: 12px 15px;">
+
+	        <i class="bi bi-box-arrow-right me-2"></i>
+	        Logout
+
+	    </button>
+
+	</form>
 
 </div>
 
@@ -190,10 +220,30 @@
 <!-- Main Content -->
 <div class="main-content">
 
-    <h2 class="page-header">
-        <i class="bi bi-speedometer2 me-2"></i>
-        Admin Dashboard
-    </h2>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <h2 class="page-header mb-0">
+            <i class="bi bi-speedometer2 me-2"></i>
+            Admin Dashboard
+        </h2>
+
+        <!-- Notification Button -->
+        <a href="/admin/notifications"
+           class="btn btn-outline-success position-relative px-3 py-2">
+
+            <i class="bi bi-bell-fill me-2"></i>
+            Notifications
+
+            <span th:if="${totalNotifications > 0}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  th:text="${totalNotifications}">
+                0
+            </span>
+
+        </a>
+
+    </div>
+
 
     <p class="text-muted">
         Welcome to the BookHaven administration panel.
@@ -209,12 +259,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-book dashboard-icon text-primary"></i>
-                    <h5>Total Books</h5>
+                    <h5 class="fw-bold mb-0">Total Books</h5>
 
                     <h2 class="text-primary dashboard-count"
                         th:text="${totalBooks}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         View and manage books available in the bookstore.
                     </p>
 
@@ -231,12 +281,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-cart-check dashboard-icon text-success"></i>
-                    <h5>Total Orders</h5>
+                    <h5 class="fw-bold mb-0">Total Orders</h5>
 
                     <h2 class="text-success dashboard-count"
                         th:text="${totalOrders}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         View customer orders and update their statuses.
                     </p>
 
@@ -253,12 +303,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-people dashboard-icon text-info"></i>
-                    <h5>Registered Users</h5>
+                    <h5 class="fw-bold mb-0">Registered Users</h5>
 
                     <h2 class="text-info dashboard-count"
                         th:text="${totalUsers}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         Manage registered customers and their accounts.
                     </p>
 
@@ -275,12 +325,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-tags dashboard-icon text-warning"></i>
-                    <h5>Total Categories</h5>
+                    <h5 class="fw-bold mb-0">Total Categories</h5>
 
                     <h2 class="text-warning dashboard-count"
                         th:text="${totalCategories}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         Organize books using different categories.
                     </p>
 
@@ -297,12 +347,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-credit-card dashboard-icon text-primary"></i>
-                    <h5>Payment Management</h5>
+                    <h5 class="fw-bold mb-0">Payment Management</h5>
 
                     <h2 class="text-primary dashboard-count"
                         th:text="${totalPayments}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         View customer payments and payment statuses.
                     </p>
 
@@ -319,12 +369,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-arrow-counterclockwise dashboard-icon text-danger"></i>
-                    <h5>Refund History</h5>
+                    <h5 class="fw-bold mb-0">Refund History</h5>
 
                     <h2 class="text-danger dashboard-count"
                         th:text="${totalRefundCount}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         View refunded payments and refund information.
                     </p>
 
@@ -341,12 +391,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-exclamation-circle dashboard-icon text-warning"></i>
-                    <h5>Customer Complaints</h5>
+                    <h5 class="fw-bold mb-0">Customer Complaints</h5>
 
                     <h2 class="text-warning dashboard-count"
                         th:text="${totalComplaints}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         Review customer complaints and manage responses.
                     </p>
 
@@ -363,12 +413,12 @@
             <div class="card dashboard-card p-4">
                 <div class="card-body">
                     <i class="bi bi-envelope dashboard-icon text-info"></i>
-                    <h5>Contact Messages</h5>
+                    <h5 class="fw-bold mb-0">Contact Messages</h5>
 
                     <h2 class="text-info dashboard-count"
                         th:text="${totalContactMessages}">0</h2>
 
-                    <p class="text-muted">
+                    <p class="text-muted small">
                         View customer inquiries, search messages,
                         and update message statuses.
                     </p>
@@ -382,137 +432,133 @@
         </div>
 
     </div>
-			
-            <!-- Refund Statistics -->
-            <hr class="my-5">
 
-            <h3 class="mb-3">Refund Statistics</h3>
+    <!-- Refund Statistics -->
+    <hr class="my-5">
 
-            <div class="row g-4 dashboard-grid">
+    <h3 class="mb-3 fw-bold page-header">Refund Statistics</h3>
 
-                <!-- Total Refund Count -->
-                <div class="col-12 col-sm-6 col-xl-4 d-flex">
+    <div class="row g-4 dashboard-grid">
 
-                    <div class="card dashboard-card p-4">
+        <!-- Total Refund Count -->
+        <div class="col-12 col-sm-6 col-xl-4 d-flex">
 
-                        <h5>Total Refunded Payments</h5>
+            <div class="card dashboard-card p-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-0">Total Refunded Payments</h5>
 
-                        <h2 class="text-danger"
-                            th:text="${totalRefundCount}">
-                            0
-                        </h2>
+                    <h2 class="text-danger dashboard-count"
+                        th:text="${totalRefundCount}">
+                        0
+                    </h2>
 
-                        <p class="text-muted">
-                            Number of successfully refunded payments
-                        </p>
-
-                    </div>
-
+                    <p class="text-muted small mb-0">
+                        Number of successfully refunded payments
+                    </p>
                 </div>
+            </div>
 
-                <!-- Total Refunded Amount -->
-                <div class="col-12 col-sm-6 col-xl-4 d-flex">
+        </div>
 
-                    <div class="card dashboard-card p-4">
+        <!-- Total Refunded Amount -->
+        <div class="col-12 col-sm-6 col-xl-4 d-flex">
 
-                        <h5>Total Refunded Amount</h5>
+            <div class="card dashboard-card p-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-0">Total Refunded Amount</h5>
 
-                        <h2 class="text-danger">
+                    <h2 class="text-danger dashboard-count">
+                        Rs.
+                        <span th:text="${#numbers.formatDecimal(totalRefundedAmount, 1, 2)}">
+                            0.00
+                        </span>
+                    </h2>
+
+                    <p class="text-muted small mb-0">
+                        Total amount recorded as refunded
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Latest Refund Date -->
+        <div class="col-12 col-sm-6 col-xl-4 d-flex">
+
+            <div class="card dashboard-card p-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-0">Latest Refund</h5>
+
+                    <h5 class="text-success fw-bold mt-3 mb-2"
+                        th:if="${latestRefundDate != null}"
+                        th:text="${#temporals.format(latestRefundDate, 'yyyy-MM-dd HH:mm')}">
+                    </h5>
+
+                    <h5 class="text-muted mt-3 mb-2"
+                        th:if="${latestRefundDate == null}">
+                        No refunds yet
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Most recent refund date and time
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Monthly Refund Summary -->
+    <div class="card dashboard-card p-4 mt-4">
+
+        <h4 class="mb-2 fw-bold">Monthly Refund Summary</h4>
+
+        <p class="text-muted small mb-3">
+            Total refunded amount grouped by month.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Month</th>
+                        <th>Total Refunded Amount</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="entry : ${monthlyRefundSummary}">
+
+                        <td class="fw-semibold" th:text="${entry.key}">
+                            2026-12
+                        </td>
+
+                        <td class="fw-semibold">
                             Rs.
-                            <span th:text="${#numbers.formatDecimal(totalRefundedAmount, 1, 2)}">
+                            <span th:text="${#numbers.formatDecimal(entry.value, 1, 2)}">
                                 0.00
                             </span>
-                        </h2>
+                        </td>
 
-                        <p class="text-muted">
-                            Total amount recorded as refunded
-                        </p>
+                    </tr>
 
-                    </div>
+                    <tr th:if="${#maps.isEmpty(monthlyRefundSummary)}">
 
-                </div>
+                        <td colspan="2" class="text-center text-muted py-4">
+                            No refund records available yet.
+                        </td>
 
-                <!-- Latest Refund Date -->
-                <div class="col-12 col-sm-6 col-xl-4 d-flex">
+                    </tr>
 
-                    <div class="card dashboard-card p-4">
+                </tbody>
 
-                        <h5>Latest Refund</h5>
-
-                        <h5 class="text-success mt-3"
-                            th:if="${latestRefundDate != null}"
-                            th:text="${#temporals.format(latestRefundDate, 'yyyy-MM-dd HH:mm')}">
-                        </h5>
-
-                        <h5 class="text-muted mt-3"
-                            th:if="${latestRefundDate == null}">
-                            No refunds yet
-                        </h5>
-
-                        <p class="text-muted">
-                            Most recent refund date and time
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- Monthly Refund Summary -->
-            <div class="card dashboard-card p-4 mt-4">
-
-                <h4 class="mb-3">Monthly Refund Summary</h4>
-
-                <p class="text-muted">
-                    Total refunded amount grouped by month.
-                </p>
-
-                <div class="table-responsive">
-
-                    <table class="table table-hover align-middle">
-
-                        <thead class="table-success">
-
-                            <tr>
-                                <th>Month</th>
-                                <th>Total Refunded Amount</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            <tr th:each="entry : ${monthlyRefundSummary}">
-
-                                <td th:text="${entry.key}">
-                                    2026-12
-                                </td>
-
-                                <td>
-                                    Rs.
-                                    <span th:text="${#numbers.formatDecimal(entry.value, 1, 2)}">
-                                        0.00
-                                    </span>
-                                </td>
-
-                            </tr>
-
-                            <tr th:if="${#maps.isEmpty(monthlyRefundSummary)}">
-
-                                <td colspan="2" class="text-center text-muted">
-                                    No refund records available yet.
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
+            </table>
 
         </div>
 
@@ -520,8 +566,8 @@
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 
 </body>
 </html>

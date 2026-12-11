@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -8,56 +7,250 @@
 
     <title>User Details - BookHaven</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background-color: var(--bh-bg, #f4f7f5);
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background-color: var(--bh-primary, #164734);
+            color: #ffffff;
+        }
+
+        .sidebar h3 {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: var(--bh-secondary, #28634b);
+            color: #ffffff;
+        }
+
+        .sidebar a.active {
+            font-weight: 600;
+        }
+
+        .detail-card {
+            background-color: var(--bh-surface, #ffffff);
+            border: 1px solid var(--bh-border, rgba(27, 67, 50, 0.12));
+            border-radius: 16px;
+            box-shadow: var(--bh-shadow-md, 0 10px 24px rgba(27, 67, 50, 0.08));
+            max-width: 660px;
+            overflow: hidden;
+        }
+
+        .detail-card .card-header {
+            background-color: var(--bh-primary, #164734);
+            color: #ffffff;
+            padding: 18px 24px;
+        }
+
+        .field-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #6c757d;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 767.98px) {
+            .sidebar {
+                min-height: auto;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
+<div class="container-fluid">
 
-    <div class="card shadow mx-auto" style="max-width: 650px;">
+    <div class="row">
 
-        <div class="card-header bg-success text-white">
-            <h3 class="mb-0">Customer Details</h3>
+        <!-- Sidebar (Synced with Admin Dashboard) -->
+        <div class="col-md-3 col-lg-2 sidebar p-4">
+
+            <h3 class="mb-2 d-flex align-items-center">
+                <i class="bi bi-book-half me-2 text-warning"></i> BookHaven
+            </h3>
+
+            <p class="text-white-50 small fw-semibold mb-4">ADMIN PANEL</p>
+
+            <a href="/admin">
+                <i class="bi bi-speedometer2 me-2"></i>
+                Dashboard
+            </a>
+
+            <a href="/admin/books">
+                <i class="bi bi-book me-2"></i>
+                Manage Books
+            </a>
+
+            <a href="/admin/categories">
+                <i class="bi bi-tags me-2"></i>
+                Manage Categories
+            </a>
+
+            <a href="/admin/orders">
+                <i class="bi bi-cart-check me-2"></i>
+                Manage Orders
+            </a>
+
+            <a href="/admin/payments">
+                <i class="bi bi-credit-card me-2"></i>
+                Payment Management
+            </a>
+
+            <a href="/admin/refund-history">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                Refund History
+            </a>
+
+            <a href="/admin/users" class="active">
+                <i class="bi bi-people me-2"></i>
+                Manage Users
+            </a>
+
+            <a href="/admin/complaints">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                Manage Complaints
+            </a>
+
+            <!-- Contact Messages -->
+            <a href="/admin/contact-messages">
+                <i class="bi bi-envelope me-2"></i>
+                Contact Messages
+            </a>
+
+                <a href="/change-password">
+                <i class="bi bi-key me-2"></i>
+                Change Password
+            </a>
+
+            <a href="/">
+                <i class="bi bi-shop me-2"></i>
+                View Store
+            </a>
+
+			
+			<form th:action="@{/logout}" method="post">
+
+			    <input type="hidden"
+			           th:if="${_csrf != null}"
+			           th:name="${_csrf.parameterName}"
+			           th:value="${_csrf.token}">
+
+			    <button type="submit"
+			            class="btn text-white w-100 text-start"
+			            style="background: transparent; border: none; padding: 12px 15px;">
+
+			        <i class="bi bi-box-arrow-right me-2"></i>
+			        Logout
+
+			    </button>
+
+			</form>
+
+
         </div>
 
-        <div class="card-body">
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 p-4 p-md-5">
 
-            <div class="mb-4">
-                <label class="text-muted">User ID</label>
-                <h5 th:text="${user.id}"></h5>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-2 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="bi bi-person-badge me-2"></i>Customer Details
+                    </h2>
+                    <p class="text-muted mb-0">
+                        View account profile details for this BookHaven user.
+                    </p>
+                </div>
+                <a th:href="@{/admin/users}" class="btn btn-outline-secondary px-3">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Users
+                </a>
             </div>
 
-            <div class="mb-4">
-                <label class="text-muted">Full Name</label>
-                <h5 th:text="${user.name}"></h5>
-            </div>
+            <div class="card detail-card mx-auto">
 
-            <div class="mb-4">
-                <label class="text-muted">Email Address</label>
-                <h5 th:text="${user.email}"></h5>
-            </div>
+                <div class="card-header">
+                    <h4 class="mb-0 fw-bold text-white">
+                        <i class="bi bi-person-circle me-2"></i>Customer Details
+                    </h4>
+                </div>
 
-            <div class="mb-4">
-                <label class="text-muted">Account Role</label>
-                <h5>
-                    <span class="badge bg-primary"
-                          th:text="${user.role}">
-                    </span>
-                </h5>
-            </div>
+                <div class="card-body p-4">
 
-            <a th:href="@{/admin/users}"
-               class="btn btn-secondary">
-                Back to Users
-            </a>
+                    <div class="mb-4 pb-2 border-bottom">
+                        <label class="field-label">User ID</label>
+                        <h5 class="fw-bold mb-0" th:text="${user.id}"></h5>
+                    </div>
+
+                    <div class="mb-4 pb-2 border-bottom">
+                        <label class="field-label">Full Name</label>
+                        <h5 class="fw-semibold mb-0" th:text="${user.name}"></h5>
+                    </div>
+
+                    <div class="mb-4 pb-2 border-bottom">
+                        <label class="field-label">Email Address</label>
+                        <h5 class="mb-0" th:text="${user.email}"></h5>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="field-label">Account Role</label>
+                        <h5 class="mb-0">
+                            <span class="badge bg-primary px-3 py-2"
+                                  th:text="${user.role}">
+                            </span>
+                        </h5>
+                    </div>
+
+                    <a th:href="@{/admin/users}"
+                       class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Users
+                    </a>
+
+                </div>
+
+            </div>
 
         </div>
 
     </div>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 
 </body>
 </html>

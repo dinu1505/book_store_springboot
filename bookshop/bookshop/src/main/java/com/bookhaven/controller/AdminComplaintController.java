@@ -88,4 +88,5 @@ public class AdminComplaintController {
 
         return "redirect:/admin/complaints/" + id;
     }
+
 }

@@ -18,4 +18,6 @@ public interface ContactMessageRepository
 
     List<ContactMessage> findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
             String name, String email);
+    
+    long countByStatus(String status);
 }

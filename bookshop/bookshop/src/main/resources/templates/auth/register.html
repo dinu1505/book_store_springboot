@@ -4,80 +4,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>BookHaven - Register</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
+<div class="container py-5 min-vh-100 d-flex align-items-center justify-content-center">
 
-    <div class="row justify-content-center">
+    <div class="row w-100 justify-content-center">
 
-        <div class="col-md-5">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5">
 
-            <div class="card shadow">
+            <div class="card border-0 shadow-sm">
 
-                <div class="card-body p-4">
+                <div class="card-body p-4 p-md-5">
 
-                    <h2 class="text-center mb-4">
-                        BookHaven
-                    </h2>
+                    <div class="text-center mb-4">
+                        <a th:href="@{/}" class="text-decoration-none d-inline-flex align-items-center justify-content-center mb-2">
+                            <i class="bi bi-book-half fs-2 me-2" style="color: var(--bh-accent);"></i>
+                            <span class="fs-2 fw-bold" style="font-family: 'Playfair Display', serif; color: var(--bh-primary);">
+                                BookHaven
+                            </span>
+                        </a>
+                        <h4 class="fw-bold mb-1">Create Your Account</h4>
+                        <p class="text-muted small mb-0">Join BookHaven and start your reading journey</p>
+                    </div>
 
-                    <h4 class="text-center mb-4">
-                        Create Your Account
-                    </h4>
-
-                    <!-- Error Message -->
+                    <!-- Backend Error Message -->
                     <div th:if="${error}"
-                         class="alert alert-danger"
-                         th:text="${error}">
+                         class="alert alert-danger alert-dismissible fade show small"
+                         role="alert">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        <span th:text="${error}">Error message</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Client-side Password Mismatch Alert -->
+                    <div id="passwordMismatchAlert"
+                         class="alert alert-danger d-none small py-2"
+                         role="alert">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Passwords do not match. Please check again.
                     </div>
 
                     <form th:action="@{/register}"
                           th:object="${user}"
-                          method="post">
+                          method="post"
+                          id="registerForm">
 
                         <!-- Full Name -->
                         <div class="mb-3">
-
-                            <label class="form-label">Full Name</label>
-
-                            <input type="text"
-                                   th:field="*{name}"
-                                   class="form-control"
-                                   placeholder="Enter your name"
-                                   required>
-
+                            <label for="fullName" class="form-label">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white text-muted">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input type="text"
+                                       id="fullName"
+                                       th:field="*{name}"
+                                       class="form-control"
+                                       placeholder="Enter your full name"
+                                       required>
+                            </div>
                         </div>
 
                         <!-- Email Address -->
                         <div class="mb-3">
-
-                            <label class="form-label">Email Address</label>
-
-                            <input type="email"
-                                   th:field="*{email}"
-                                   class="form-control"
-                                   placeholder="Enter your email"
-                                   required>
-
+                            <label for="emailAddress" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white text-muted">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email"
+                                       id="emailAddress"
+                                       th:field="*{email}"
+                                       class="form-control"
+                                       placeholder="Enter your email"
+                                       required>
+                            </div>
                         </div>
 
                         <!-- Password -->
                         <div class="mb-3">
-
-                            <label class="form-label">Password</label>
-
+                            <label for="password" class="form-label">Password</label>
                             <div class="input-group">
-
+                                <span class="input-group-text bg-white text-muted">
+                                    <i class="bi bi-lock"></i>
+                                </span>
                                 <input type="password"
                                        th:field="*{password}"
                                        id="password"
@@ -85,30 +110,25 @@
                                        placeholder="Create a password"
                                        minlength="8"
                                        required>
-
                                 <button class="btn btn-outline-secondary"
                                         type="button"
+                                        aria-label="Toggle password visibility"
                                         onclick="togglePassword('password', 'passwordEye')">
-
                                     <i class="bi bi-eye" id="passwordEye"></i>
-
                                 </button>
-
                             </div>
-
-                            <small class="text-muted">
+                            <div class="form-text small">
                                 Minimum 8 characters, including uppercase and lowercase letters.
-                            </small>
-
+                            </div>
                         </div>
 
                         <!-- Confirm Password -->
-                        <div class="mb-3">
-
-                            <label class="form-label">Confirm Password</label>
-
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
                             <div class="input-group">
-
+                                <span class="input-group-text bg-white text-muted">
+                                    <i class="bi bi-shield-check"></i>
+                                </span>
                                 <input type="password"
                                        name="confirmPassword"
                                        id="confirmPassword"
@@ -116,36 +136,35 @@
                                        placeholder="Confirm your password"
                                        minlength="8"
                                        required>
-
                                 <button class="btn btn-outline-secondary"
                                         type="button"
+                                        aria-label="Toggle confirm password visibility"
                                         onclick="togglePassword('confirmPassword', 'confirmPasswordEye')">
-
                                     <i class="bi bi-eye" id="confirmPasswordEye"></i>
-
                                 </button>
-
                             </div>
-
                         </div>
 
                         <!-- Register Button -->
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-
-                            Register
-
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
+                            <i class="bi bi-person-plus me-1"></i> Create Account
                         </button>
 
                     </form>
 
-                    <p class="text-center mt-3">
+                    <hr class="my-4 opacity-25">
 
-                        Already have an account?
-
-                        <a th:href="@{/login}">Login here</a>
-
-                    </p>
+                    <div class="text-center small">
+                        <p class="mb-2 text-muted">
+                            Already have an account?
+                            <a th:href="@{/login}" class="fw-semibold text-decoration-none" style="color: var(--bh-primary);">
+                                Login here
+                            </a>
+                        </p>
+                        <a th:href="@{/}" class="text-muted text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Home
+                        </a>
+                    </div>
 
                 </div>
 
@@ -157,31 +176,46 @@
 
 </div>
 
-<!-- Password Visibility Script -->
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Password Visibility & Match Script -->
 <script>
-
     function togglePassword(inputId, eyeId) {
-
         const passwordInput = document.getElementById(inputId);
         const eyeIcon = document.getElementById(eyeId);
 
         if (passwordInput.type === "password") {
-
             passwordInput.type = "text";
-
             eyeIcon.classList.remove("bi-eye");
             eyeIcon.classList.add("bi-eye-slash");
-
         } else {
-
             passwordInput.type = "password";
-
             eyeIcon.classList.remove("bi-eye-slash");
             eyeIcon.classList.add("bi-eye");
-
         }
     }
 
+    const registerForm = document.getElementById("registerForm");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const mismatchAlert = document.getElementById("passwordMismatchAlert");
+
+    registerForm.addEventListener("submit", function (e) {
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            e.preventDefault();
+            mismatchAlert.classList.remove("d-none");
+            confirmPasswordInput.focus();
+        } else {
+            mismatchAlert.classList.add("d-none");
+        }
+    });
+
+    confirmPasswordInput.addEventListener("input", function () {
+        if (passwordInput.value === confirmPasswordInput.value) {
+            mismatchAlert.classList.add("d-none");
+        }
+    });
 </script>
 
 </body>

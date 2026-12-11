@@ -38,7 +38,7 @@ public class CategoryController {
 
         } else {
 
-            categories = categoryService.getAllCategories();
+            categories = categoryService.getActiveCategories();
 
         }
 

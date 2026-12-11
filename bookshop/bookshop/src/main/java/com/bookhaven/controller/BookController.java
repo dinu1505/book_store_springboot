@@ -98,12 +98,12 @@ public class BookController {
             @RequestParam(defaultValue = "default") String sort,
             Model model) {
 
-        List<Book> books = bookService.getAllBooks();
+    	List<Book> books = bookService.getActiveBooks();
 
         sortBooks(books, sort);
 
         model.addAttribute("books", books);
-        model.addAttribute("categories", categoryService.getAllCategories());
+        model.addAttribute("categories", categoryService.getActiveCategories());
         model.addAttribute("sort", sort);
 
         addBookRatings(model, books);
@@ -119,7 +119,7 @@ public class BookController {
             Principal principal) {
 
         model.addAttribute("book",
-                bookService.getBookById(id)
+        		bookService.getActiveBookById(id)
                         .orElseThrow(() ->
                                 new RuntimeException("Book not found!")));
 
@@ -147,7 +147,7 @@ public class BookController {
             @RequestParam(defaultValue = "default") String sort,
             Model model) {
 
-        List<Book> books = bookService.searchBooks(keyword);
+    	List<Book> books = bookService.searchActiveBooks(keyword);
 
         sortBooks(books, sort);
 
@@ -161,25 +161,29 @@ public class BookController {
         return "books/list";
     }
 
-    // Display books belonging to a category
+ // Display books belonging to an active category
     @GetMapping("/books/category/{categoryId}")
     public String showBooksByCategory(
             @PathVariable Long categoryId,
             @RequestParam(defaultValue = "default") String sort,
             Model model) {
 
-        List<Book> books = bookService.getBooksByCategory(categoryId);
+        // Check whether the category is active
+        model.addAttribute("selectedCategory",
+                categoryService.getActiveCategoryById(categoryId)
+                        .orElseThrow(() ->
+                                new RuntimeException("Category not found!")));
+
+        // Get active books belonging to this category
+        List<Book> books =
+                bookService.getActiveBooksByCategory(categoryId);
 
         sortBooks(books, sort);
 
         model.addAttribute("books", books);
-        model.addAttribute("categories", categoryService.getAllCategories());
+        model.addAttribute("categories",
+                categoryService.getActiveCategories());
         model.addAttribute("sort", sort);
-
-        model.addAttribute("selectedCategory",
-                categoryService.getCategoryById(categoryId)
-                        .orElseThrow(() ->
-                                new RuntimeException("Category not found!")));
 
         addBookRatings(model, books);
 

@@ -28,6 +28,9 @@ public class Book {
     private int stock;
 
     private String image;
+    
+    @Column(nullable = false)
+    private boolean active = true;
 
     @ManyToOne
     @JoinColumn(name = "category_id")
@@ -98,5 +101,13 @@ public class Book {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+    
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

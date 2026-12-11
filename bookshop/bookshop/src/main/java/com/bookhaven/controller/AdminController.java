@@ -26,6 +26,7 @@ import com.bookhaven.repository.OrderRepository;
 import com.bookhaven.repository.UserRepository;
 import com.bookhaven.model.Book;
 import com.bookhaven.model.Category;
+import com.bookhaven.model.Complaint;
 import com.bookhaven.model.Order;
 import com.bookhaven.service.BookService;
 import com.bookhaven.service.CategoryService;
@@ -144,6 +145,21 @@ public class AdminController {
         }
 
         model.addAttribute("monthlyRefundSummary", monthlyRefundSummary);
+        
+     // Unread notifications
+        long unreadComplaints = complaintRepository.countByStatus("OPEN");
+
+        long unreadContactMessages =
+                contactMessageService.getAllMessages().stream()
+                        .filter(message -> "NEW".equals(message.getStatus()))
+                        .count();
+
+        model.addAttribute("unreadComplaints", unreadComplaints);
+
+        model.addAttribute("unreadContactMessages", unreadContactMessages);
+
+        model.addAttribute("totalNotifications",
+                unreadComplaints + unreadContactMessages);
 
         return "admin/dashboard";
     }
@@ -154,7 +170,7 @@ public String manageBooks(
       @RequestParam(required = false) String keyword,
       Model model) {
 
-  List<Book> books = bookService.getAllBooks();
+	List<Book> books = bookService.getActiveBooks();
 
   // Search books
   if (keyword != null && !keyword.trim().isEmpty()) {
@@ -185,14 +201,40 @@ public String manageBooks(
 
   return "admin/books";
 }
-    
 
+//Display deleted (inactive) books
+@GetMapping("/books/deleted")
+public String viewDeletedBooks(Model model) {
+
+ List<Book> deletedBooks = bookRepository.findByActiveFalse();
+
+ model.addAttribute("books", deletedBooks);
+
+ return "admin/deleted-books";
+}
+
+//Restore a deleted book
+@PostMapping("/books/restore/{id}")
+public String restoreBook(
+     @PathVariable Long id,
+     RedirectAttributes redirectAttributes) {
+
+ bookService.restoreBook(id);
+
+ redirectAttributes.addFlashAttribute(
+         "successMessage",
+         "Book restored successfully!");
+
+ return "redirect:/admin/books/deleted";
+}
+    
     // Display Add Book Form
     @GetMapping("/books/add")
     public String showAddBookForm(Model model) {
 
         model.addAttribute("book", new Book());
-        model.addAttribute("categories", categoryService.getAllCategories());
+        model.addAttribute("categories",
+                categoryService.getActiveCategories());
 
         return "admin/add-book";
     }
@@ -226,7 +268,7 @@ public String manageBooks(
 
         model.addAttribute("book", book);
         model.addAttribute("categories",
-                categoryService.getAllCategories());
+                categoryService.getActiveCategories());
 
         return "admin/edit-book";
     }
@@ -298,6 +340,31 @@ public String manageBooks(
 
         return "admin/payments";
     }
+    
+
+ // Process a payment refund
+ @PostMapping("/payments/{paymentId}/refund")
+ public String refundPayment(
+         @PathVariable Long paymentId,
+         RedirectAttributes redirectAttributes) {
+
+     try {
+         paymentService.refundPayment(paymentId);
+
+         redirectAttributes.addFlashAttribute(
+                 "successMessage",
+                 "Payment refunded successfully!");
+
+     } catch (RuntimeException e) {
+
+         redirectAttributes.addFlashAttribute(
+                 "errorMessage",
+                 e.getMessage());
+     }
+
+     return "redirect:/admin/payments";
+ }
+
 
  // Display, search and filter Refund History
     @GetMapping("/refund-history")
@@ -462,13 +529,39 @@ public String manageBooks(
 
         } else {
 
-            model.addAttribute("categories",
-                    categoryService.getAllCategories());
+        	model.addAttribute("categories",
+        	        categoryService.getActiveCategories());
         }
 
         model.addAttribute("keyword", keyword);
 
         return "admin/categories";
+    }
+    
+ // Display deleted categories
+    @GetMapping("/categories/deleted")
+    public String viewDeletedCategories(Model model) {
+
+        model.addAttribute(
+                "categories",
+                categoryService.getDeletedCategories());
+
+        return "admin/deleted-categories";
+    }
+    
+ // Restore a deleted category
+    @PostMapping("/categories/restore/{id}")
+    public String restoreCategory(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        categoryService.restoreCategory(id);
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Category restored successfully!");
+
+        return "redirect:/admin/categories/deleted";
     }
 
     // Display Add Category Form
@@ -756,6 +849,28 @@ public String manageUsers(
                 "successMessage", "Message status updated successfully!");
 
         return "redirect:/admin/contact-messages/" + id;
+    }
+    
+    // Display admin notifications for new complaints and contact messages
+    @GetMapping("/notifications")
+    public String viewNotifications(Model model) {
+
+        // Get all new complaints
+        List<Complaint> newComplaints =
+                complaintRepository.findByStatusIgnoreCaseOrderByCreatedAtDesc("OPEN");
+
+        // Get all new contact messages
+        var newContactMessages =
+                contactMessageService.getMessagesByStatus("NEW");
+
+        model.addAttribute("newComplaints", newComplaints);
+
+        model.addAttribute("newContactMessages", newContactMessages);
+
+        model.addAttribute("totalNotifications",
+                newComplaints.size() + newContactMessages.size());
+
+        return "admin/notifications";
     }
 
 }

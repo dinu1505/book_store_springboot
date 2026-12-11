@@ -22,5 +22,7 @@ public interface ComplaintRepository
     List<Complaint> findByStatusIgnoreCaseOrderByCreatedAtDesc(
             String status
     );
+    
+    long countByStatus(String status);
 
 }

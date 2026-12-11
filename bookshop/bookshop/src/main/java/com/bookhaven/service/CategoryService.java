@@ -29,8 +29,18 @@ public class CategoryService {
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
     }
-    
- // Get the number of books in a category
+
+    // Get active categories
+    public List<Category> getActiveCategories() {
+        return categoryRepository.findByActiveTrue();
+    }
+
+    // Get deleted categories
+    public List<Category> getDeletedCategories() {
+        return categoryRepository.findByActiveFalse();
+    }
+
+    // Get the number of books in a category
     public long getBookCountByCategoryId(Long categoryId) {
         return bookRepository.countByCategory_Id(categoryId);
     }
@@ -38,6 +48,11 @@ public class CategoryService {
     // Get category by ID
     public Optional<Category> getCategoryById(Long id) {
         return categoryRepository.findById(id);
+    }
+
+    // Get active category by ID
+    public Optional<Category> getActiveCategoryById(Long id) {
+        return categoryRepository.findByIdAndActiveTrue(id);
     }
 
     // Get category by name
@@ -52,6 +67,7 @@ public class CategoryService {
             throw new RuntimeException("Category already exists!");
         }
 
+        category.setActive(true);
         return categoryRepository.save(category);
     }
 
@@ -77,38 +93,41 @@ public class CategoryService {
         return categoryRepository.save(category);
     }
 
-    // Delete category only if no books belong to it
+    // Soft delete category
     public void deleteCategory(Long id) {
 
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() ->
                     new RuntimeException("Category not found with ID: " + id));
 
-        long bookCount = bookRepository.countByCategory_Id(id);
-
-        if (bookCount > 0) {
-            throw new RuntimeException(
-                "Cannot delete this category because it contains books!");
-        }
-
-        categoryRepository.delete(category);
+        category.setActive(false);
+        categoryRepository.save(category);
     }
-    
+
+    // Restore deleted category
+    public void restoreCategory(Long id) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() ->
+                    new RuntimeException("Category not found with ID: " + id));
+
+        category.setActive(true);
+        categoryRepository.save(category);
+    }
+
+    // Search active categories
     public List<Category> searchCategories(String keyword) {
-
-        return categoryRepository.findByNameContainingIgnoreCase(keyword);
-
+        return categoryRepository
+                .findByActiveTrueAndNameContainingIgnoreCase(keyword);
     }
-    
+
+    // Get active categories sorted A-Z
     public List<Category> getCategoriesSortedAZ() {
-
-        return categoryRepository.findAllByOrderByNameAsc();
-
+        return categoryRepository.findByActiveTrueOrderByNameAsc();
     }
 
+    // Get active categories sorted Z-A
     public List<Category> getCategoriesSortedZA() {
-
-        return categoryRepository.findAllByOrderByNameDesc();
-
+        return categoryRepository.findByActiveTrueOrderByNameDesc();
     }
 }

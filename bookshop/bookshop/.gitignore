@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Private application configuration
+**/src/main/resources/application.properties
+
+# Environment variables
+.env
+.env.*

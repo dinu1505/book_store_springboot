@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -8,71 +7,90 @@
 
     <title>Complaint Details - BookHaven Admin</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 
     <style>
         body {
-            background: #f4f6f5;
+            background-color: var(--bh-bg, #f4f7f5);
         }
 
         .sidebar {
-            background: #164734;
             min-height: 100vh;
-            padding: 25px 15px;
+            background-color: var(--bh-primary, #164734);
+            color: #ffffff;
         }
 
-        .sidebar h4 {
-            color: white;
-            font-weight: bold;
-            margin-bottom: 30px;
+        .sidebar h3 {
+            color: #ffffff;
+            font-weight: 700;
         }
 
         .sidebar a {
-            display: block;
-            color: white;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
             text-decoration: none;
-            padding: 12px 15px;
-            border-radius: 7px;
-            margin-bottom: 7px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .sidebar a:hover,
         .sidebar a.active {
-            background: #28694d;
+            background-color: var(--bh-secondary, #28634b);
+            color: #ffffff;
+        }
+
+        .sidebar a.active {
+            font-weight: 600;
         }
 
         .main-content {
-            padding: 30px;
+            padding: 32px;
         }
 
         .content-card {
-            background: white;
+            background-color: var(--bh-surface, #ffffff);
+            border: 1px solid var(--bh-border, rgba(27, 67, 50, 0.12));
             padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-radius: 14px;
+            box-shadow: var(--bh-shadow-sm, 0 3px 12px rgba(0, 0, 0, 0.05));
             margin-bottom: 22px;
         }
 
         .section-title {
-            color: #164734;
-            font-weight: bold;
+            color: var(--bh-primary, #164734);
+            font-weight: 700;
         }
 
         .description-box {
-            background: #f4f6f5;
+            background-color: var(--bh-bg, #f4f7f5);
+            border: 1px solid var(--bh-border, rgba(27, 67, 50, 0.12));
             padding: 18px;
-            border-radius: 8px;
+            border-radius: 10px;
             white-space: pre-wrap;
         }
 
-        .btn-success {
-            background: #164734;
-            border-color: #164734;
-        }
+        @media (max-width: 767.98px) {
+            .sidebar {
+                min-height: auto;
+            }
 
-        .btn-success:hover {
-            background: #103527;
+            .main-content {
+                padding: 20px 14px;
+            }
         }
     </style>
 </head>
@@ -83,67 +101,163 @@
 
     <div class="row">
 
-        <!-- Sidebar -->
-        <div class="col-md-2 sidebar">
+        <!-- Sidebar (Synced with Admin Dashboard) -->
+        <div class="col-md-3 col-lg-2 sidebar p-4">
 
-            <h4>BookHaven</h4>
+            <h3 class="mb-2 d-flex align-items-center">
+                <i class="bi bi-book-half me-2 text-warning"></i> BookHaven
+            </h3>
 
-            <a href="/admin">Dashboard</a>
-            <a href="/admin/books">Manage Books</a>
-            <a href="/admin/categories">Manage Categories</a>
-            <a href="/admin/orders">Manage Orders</a>
-            <a href="/admin/payments">Payment Management</a>
-            <a href="/admin/refund-history">Refund History</a>
-            <a href="/admin/users">Manage Users</a>
+            <p class="text-white-50 small fw-semibold mb-4">ADMIN PANEL</p>
+
+            <a href="/admin">
+                <i class="bi bi-speedometer2 me-2"></i>
+                Dashboard
+            </a>
+
+            <a href="/admin/books">
+                <i class="bi bi-book me-2"></i>
+                Manage Books
+            </a>
+
+            <a href="/admin/categories">
+                <i class="bi bi-tags me-2"></i>
+                Manage Categories
+            </a>
+
+            <a href="/admin/orders">
+                <i class="bi bi-cart-check me-2"></i>
+                Manage Orders
+            </a>
+
+            <a href="/admin/payments">
+                <i class="bi bi-credit-card me-2"></i>
+                Payment Management
+            </a>
+
+            <a href="/admin/refund-history">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                Refund History
+            </a>
+
+            <a href="/admin/users">
+                <i class="bi bi-people me-2"></i>
+                Manage Users
+            </a>
 
             <a href="/admin/complaints" class="active">
+                <i class="bi bi-exclamation-circle me-2"></i>
                 Manage Complaints
             </a>
 
-            <a href="/change-password">Change Password</a>
-            <a href="/books">View Store</a>
-            <a href="/logout">Logout</a>
+            <!-- Contact Messages -->
+            <a href="/admin/contact-messages">
+                <i class="bi bi-envelope me-2"></i>
+                Contact Messages
+            </a>
+
+                <a href="/change-password">
+                <i class="bi bi-key me-2"></i>
+                Change Password
+            </a>
+
+            <a href="/">
+                <i class="bi bi-shop me-2"></i>
+                View Store
+            </a>
+
+			
+			<form th:action="@{/logout}" method="post">
+
+			    <input type="hidden"
+			           th:if="${_csrf != null}"
+			           th:name="${_csrf.parameterName}"
+			           th:value="${_csrf.token}">
+
+			    <button type="submit"
+			            class="btn text-white w-100 text-start"
+			            style="background: transparent; border: none; padding: 12px 15px;">
+
+			        <i class="bi bi-box-arrow-right me-2"></i>
+			        Logout
+
+			    </button>
+
+			</form>
+
+
+            <hr class="border-light opacity-25 my-3">
+
+            <form th:action="@{/logout}" method="post">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit"
+                        class="btn btn-outline-light w-100">
+
+                    <i class="bi bi-box-arrow-right me-2"></i>
+                    Logout
+
+                </button>
+
+            </form>
 
         </div>
 
         <!-- Main Content -->
-        <div class="col-md-10 main-content">
+        <div class="col-md-9 col-lg-10 main-content">
 
-            <h2 class="mb-2">Complaint Details</h2>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-2 border-bottom">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="bi bi-chat-square-text me-2"></i>Complaint Details
+                    </h2>
 
-            <p class="text-muted mb-4">
-                Review the customer's complaint and provide a response.
-            </p>
+                    <p class="text-muted mb-0">
+                        Review the customer's complaint and provide a response.
+                    </p>
+                </div>
 
-            <!-- Messages -->
-            <div class="alert alert-success"
-                 th:if="${successMessage}"
-                 th:text="${successMessage}">
+                <a href="/admin/complaints"
+                   class="btn btn-outline-secondary px-3">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Complaints
+                </a>
             </div>
 
-            <div class="alert alert-danger"
-                 th:if="${errorMessage}"
-                 th:text="${errorMessage}">
+            <!-- Messages -->
+            <div class="alert alert-success alert-dismissible fade show"
+                 th:if="${successMessage}">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="alert alert-danger alert-dismissible fade show"
+                 th:if="${errorMessage}">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
 
             <!-- Customer Information -->
             <div class="content-card">
 
                 <h5 class="section-title mb-3">
-                    Customer Information
+                    <i class="bi bi-person me-2"></i>Customer Information
                 </h5>
 
-                <p>
+                <p class="mb-2">
                     <strong>Customer ID:</strong>
                     <span th:text="${complaint.user.id}"></span>
                 </p>
 
-                <p>
+                <p class="mb-2">
                     <strong>Name:</strong>
                     <span th:text="${complaint.user.name}"></span>
                 </p>
 
-                <p>
+                <p class="mb-0">
                     <strong>Email:</strong>
                     <span th:text="${complaint.user.email}"></span>
                 </p>
@@ -154,58 +268,58 @@
             <div class="content-card">
 
                 <h5 class="section-title mb-3">
-                    Complaint Information
+                    <i class="bi bi-info-circle me-2"></i>Complaint Information
                 </h5>
 
-                <p>
+                <p class="mb-2">
                     <strong>Complaint ID:</strong>
                     <span th:text="${complaint.id}"></span>
                 </p>
 
-                <p>
+                <p class="mb-2">
                     <strong>Subject:</strong>
-                    <span th:text="${complaint.subject}"></span>
+                    <span class="fw-semibold" th:text="${complaint.subject}"></span>
                 </p>
 
-                <p>
+                <p class="mb-2">
                     <strong>Submitted Date:</strong>
                     <span th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy HH:mm')}"></span>
                 </p>
 
-                <p>
+                <p class="mb-2">
                     <strong>Last Updated:</strong>
                     <span th:text="${#temporals.format(complaint.updatedAt, 'dd MMM yyyy HH:mm')}"></span>
                 </p>
 
-                <p>
+                <p class="mb-0">
                     <strong>Current Status:</strong>
 
-                    <span class="badge bg-warning text-dark"
+                    <span class="badge bg-warning text-dark px-2 py-1"
                           th:if="${complaint.status == 'OPEN'}">
                         OPEN
                     </span>
 
-                    <span class="badge bg-primary"
+                    <span class="badge bg-primary px-2 py-1"
                           th:if="${complaint.status == 'IN_PROGRESS'}">
                         IN PROGRESS
                     </span>
 
-                    <span class="badge bg-success"
+                    <span class="badge bg-success px-2 py-1"
                           th:if="${complaint.status == 'RESOLVED'}">
                         RESOLVED
                     </span>
 
-                    <span class="badge bg-secondary"
+                    <span class="badge bg-secondary px-2 py-1"
                           th:if="${complaint.status == 'CLOSED'}">
                         CLOSED
                     </span>
 
                 </p>
 
-                <hr>
+                <hr class="my-4">
 
-                <h6 class="section-title">
-                    Customer Description
+                <h6 class="section-title mb-2">
+                    <i class="bi bi-file-text me-1"></i>Customer Description
                 </h6>
 
                 <div class="description-box"
@@ -218,7 +332,7 @@
             <div class="content-card">
 
                 <h5 class="section-title mb-3">
-                    Update Complaint
+                    <i class="bi bi-pencil-square me-2"></i>Update Complaint
                 </h5>
 
                 <form th:action="@{/admin/complaints/{id}/update(id=${complaint.id})}"
@@ -270,14 +384,16 @@
 
                     </div>
 
-                    <button type="submit" class="btn btn-success">
-                        Save Changes
-                    </button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="bi bi-check-circle me-1"></i>Save Changes
+                        </button>
 
-                    <a href="/admin/complaints"
-                       class="btn btn-outline-secondary ms-2">
-                        Back to Complaints
-                    </a>
+                        <a href="/admin/complaints"
+                           class="btn btn-outline-secondary px-4">
+                            Back to Complaints
+                        </a>
+                    </div>
 
                 </form>
 
@@ -288,6 +404,9 @@
     </div>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 
 </body>
 </html>

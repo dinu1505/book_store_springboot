@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -8,49 +7,69 @@
 
     <title>Submit Complaint - BookHaven</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 
     <style>
         body {
-            background: #f8f7f2;
+            background: var(--bh-bg, #f8f7f2);
         }
 
         .brand {
-            color: #164734;
-            font-weight: bold;
+            color: var(--bh-primary, #164734);
+            font-weight: 700;
         }
 
         .complaint-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            background: var(--bh-surface, #ffffff);
+            border: 1px solid var(--bh-border, rgba(27, 67, 50, 0.12));
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: var(--bh-shadow-md, 0 12px 28px rgba(27, 67, 50, 0.08));
         }
 
         .btn-success {
-            background-color: #164734;
-            border-color: #164734;
+            background-color: var(--bh-primary, #164734);
+            border-color: var(--bh-primary, #164734);
+            font-weight: 600;
         }
 
         .btn-success:hover {
-            background-color: #103527;
+            background-color: var(--bh-primary-dark, #103527);
+            border-color: var(--bh-primary-dark, #103527);
+        }
+
+        @media (max-width: 768px) {
+            .complaint-card {
+                padding: 22px 18px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container py-5">
+<div class="container py-5 mb-4">
 
     <div class="row justify-content-center">
 
         <div class="col-lg-8">
 
             <div class="text-center mb-4">
-                <h2 class="brand">BookHaven</h2>
-                <h3>Submit a Complaint</h3>
-                <p class="text-muted">
+                <h2 class="brand d-inline-flex align-items-center justify-content-center mb-1">
+                    <i class="bi bi-book-half me-2" style="color: var(--bh-accent, #b17a43);"></i>
+                    BookHaven
+                </h2>
+                <h3 class="fw-bold mb-1">Submit a Complaint</h3>
+                <p class="text-muted mb-0">
                     Tell us about your issue. Our administrator will review it.
                 </p>
             </div>
@@ -93,16 +112,16 @@
 
                     </div>
 
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
 
                         <a href="/complaints"
-                           class="btn btn-outline-secondary">
-                            Cancel
+                           class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg me-1"></i>Cancel
                         </a>
 
                         <button type="submit"
-                                class="btn btn-success">
-                            Submit Complaint
+                                class="btn btn-success px-4">
+                            <i class="bi bi-send me-1"></i>Submit Complaint
                         </button>
 
                     </div>
@@ -116,6 +135,197 @@
     </div>
 
 </div>
+
+<!-- Professional Footer -->
+<footer class="bookhaven-footer mt-5">
+
+    <div class="container py-5">
+
+        <div class="row g-4">
+
+            <!-- About BookHaven -->
+            <div class="col-lg-4 col-md-6">
+
+                <h4 class="footer-heading">
+                    <i class="bi bi-book-half me-2"></i>
+                    BookHaven
+                </h4>
+
+                <p class="footer-text mt-3">
+                    Your little haven for big adventures.
+                    Discover amazing books, explore new authors
+                    and enjoy the wonderful world of reading
+                    with BookHaven.
+                </p>
+
+                <div class="footer-social mt-3">
+                    <a href="#" aria-label="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+
+                    <a href="#" aria-label="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="#" aria-label="Twitter">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-6">
+
+                <h5 class="footer-heading">
+                    Quick Links
+                </h5>
+
+                <ul class="footer-links mt-3">
+
+                    <li>
+                        <a th:href="@{/}">
+                            <i class="bi bi-chevron-right"></i>
+                            Home
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/books}">
+                            <i class="bi bi-chevron-right"></i>
+                            Browse Books
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/categories}">
+                            <i class="bi bi-chevron-right"></i>
+                            Categories
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/about}">
+                            <i class="bi bi-chevron-right"></i>
+                            About Us
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- Customer Support -->
+            <div class="col-lg-3 col-md-6">
+
+                <h5 class="footer-heading">
+                    Customer Support
+                </h5>
+
+                <ul class="footer-links mt-3">
+
+                    <li>
+                        <a th:href="@{/contact}">
+                            <i class="bi bi-chevron-right"></i>
+                            Contact Us
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/complaints}">
+                            <i class="bi bi-chevron-right"></i>
+                            Submit a Complaint
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/login}">
+                            <i class="bi bi-chevron-right"></i>
+                            Login
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/register}">
+                            <i class="bi bi-chevron-right"></i>
+                            Create an Account
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- Shop Information -->
+            <div class="col-lg-3 col-md-6">
+
+                <h5 class="footer-heading">
+                    Shop Information
+                </h5>
+
+                <ul class="footer-info mt-3">
+
+                    <li>
+                        <i class="bi bi-shop me-2"></i>
+                        BookHaven Online Book Shop
+                    </li>
+
+                    <li>
+                        <i class="bi bi-envelope me-2"></i>
+                        <a href="mailto:support@bookhaven.com">
+                            support@bookhaven.com
+                        </a>
+                    </li>
+
+                    <li>
+                        <i class="bi bi-clock me-2"></i>
+                        Online Shopping: 24/7
+                    </li>
+
+                    <li>
+                        <i class="bi bi-truck me-2"></i>
+                        Islandwide Delivery
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Copyright -->
+    <div class="footer-bottom">
+
+        <div class="container">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">
+                        © 2026 BookHaven. All Rights Reserved.
+                    </p>
+                </div>
+
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <p class="mb-0">
+                        Made with
+                        <i class="bi bi-heart-fill text-danger"></i>
+                        for Book Lovers
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 
 </body>
 </html>

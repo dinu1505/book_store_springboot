@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -8,127 +7,189 @@
 
     <title>Refund History - BookHaven</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 
     <style>
         body {
-            background-color: #f8f7f2;
-            font-family: Arial, sans-serif;
+            background-color: var(--bh-bg, #f4f7f5);
         }
 
         .page-header {
-            background-color: #14532d;
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 25px;
+            background: linear-gradient(
+                135deg,
+                var(--bh-primary, #14532d),
+                var(--bh-secondary, #28734f)
+            );
+            color: #ffffff;
+            padding: 22px 26px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            box-shadow: var(--bh-shadow-sm, 0 3px 10px rgba(0, 0, 0, 0.08));
+        }
+
+        .page-header h2 {
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.88);
         }
 
         .table-container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            background-color: var(--bh-surface, #ffffff);
+            border: 1px solid var(--bh-border, rgba(27, 67, 50, 0.12));
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: var(--bh-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
         }
 
-        .table th {
-            background-color: #14532d;
-            color: white;
+        .form-label {
+            font-weight: 600;
+            color: var(--bh-primary, #164734);
+        }
+
+        .refund-table {
+            border-color: rgba(27, 67, 50, 0.12);
+            font-size: 0.9rem;
+        }
+
+        .refund-table thead th {
+            background-color: var(--bh-primary, #164734);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.02em;
             white-space: nowrap;
+            padding: 12px 14px;
+            border-color: rgba(255, 255, 255, 0.12);
         }
 
-        .table td {
+        .refund-table tbody td {
+            padding: 12px 14px;
             vertical-align: middle;
+            border-color: rgba(27, 67, 50, 0.09);
+        }
+
+        .refund-table tbody tr:hover {
+            background-color: rgba(22, 71, 52, 0.035);
+        }
+
+        .txn-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            background-color: #f1f6f3;
+            color: #164734;
+            padding: 3px 7px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .status-badge {
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 5px 10px;
+            border-radius: 999px;
         }
     </style>
 </head>
 
 <body>
 
-<div class="container-fluid p-4">
+<div class="container-fluid p-4 p-md-5">
+
+    <!-- Navigation -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+
+        <a th:href="@{/admin}" class="btn btn-outline-secondary px-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+
+        <a th:href="@{/admin/payments}" class="btn btn-success px-3">
+            <i class="bi bi-credit-card me-1"></i>Payment Management
+        </a>
+
+    </div>
 
     <!-- Page Header -->
     <div class="page-header">
-        <h2>Refund History</h2>
+        <h2><i class="bi bi-arrow-counterclockwise me-2"></i>Refund History</h2>
         <p class="mb-0">View all refunded customer payments.</p>
-    </div>
-
-    <!-- Navigation -->
-    <div class="mb-3">
-
-        <a th:href="@{/admin}" class="btn btn-secondary">
-            Back to Dashboard
-        </a>
-
-        <a th:href="@{/admin/payments}" class="btn btn-success">
-            Payment Management
-        </a>
-
     </div>
 
     <!-- Refund History Table -->
     <div class="table-container">
 
-        <h5 class="mb-3">All Refunded Payments</h5>
-		
-		<form th:action="@{/admin/refund-history}"
-		      method="get"
-		      class="row g-3 mb-4">
+        <h5 class="mb-3 fw-bold">All Refunded Payments</h5>
 
-		    <!-- Search -->
-		    <div class="col-md-6">
-		        <label class="form-label">Search</label>
-		        <input type="text"
-		               name="searchTerm"
-		               class="form-control"
-		               placeholder="Transaction ID, customer name, email or order ID..."
-		               th:value="${searchTerm}">
-		    </div>
+        <form th:action="@{/admin/refund-history}"
+              method="get"
+              class="row g-3 mb-4">
 
-		    <!-- Payment Method Filter -->
-		    <div class="col-md-4">
-		        <label class="form-label">Payment Method</label>
+            <!-- Search -->
+            <div class="col-md-6">
+                <label class="form-label">Search</label>
+                <input type="text"
+                       name="searchTerm"
+                       class="form-control"
+                       placeholder="Transaction ID, customer name, email or order ID..."
+                       th:value="${searchTerm}">
+            </div>
 
-		        <select name="paymentMethod" class="form-select">
-		            <option value="">All Methods</option>
+            <!-- Payment Method Filter -->
+            <div class="col-md-4">
+                <label class="form-label">Payment Method</label>
 
-		            <option value="CARD"
-		                    th:selected="${selectedMethod == 'CARD'}">
-		                Card
-		            </option>
+                <select name="paymentMethod" class="form-select">
+                    <option value="">All Methods</option>
 
-		            <option value="BANK_TRANSFER"
-		                    th:selected="${selectedMethod == 'BANK_TRANSFER'}">
-		                Bank Transfer
-		            </option>
+                    <option value="CARD"
+                            th:selected="${selectedMethod == 'CARD'}">
+                        Card
+                    </option>
 
-		            <option value="CASH_ON_DELIVERY"
-		                    th:selected="${selectedMethod == 'CASH_ON_DELIVERY'}">
-		                Cash on Delivery
-		            </option>
-		        </select>
-		    </div>
+                    <option value="BANK_TRANSFER"
+                            th:selected="${selectedMethod == 'BANK_TRANSFER'}">
+                        Bank Transfer
+                    </option>
 
-		    <!-- Buttons -->
-		    <div class="col-md-2 d-flex align-items-end gap-2">
+                    <option value="CASH_ON_DELIVERY"
+                            th:selected="${selectedMethod == 'CASH_ON_DELIVERY'}">
+                        Cash on Delivery
+                    </option>
+                </select>
+            </div>
 
-		        <button type="submit" class="btn btn-success">
-		            Search
-		        </button>
+            <!-- Buttons -->
+            <div class="col-md-2 d-flex align-items-end gap-2">
 
-		        <a th:href="@{/admin/refund-history}"
-		           class="btn btn-secondary">
-		            Reset
-		        </a>
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
 
-		    </div>
+                <a th:href="@{/admin/refund-history}"
+                   class="btn btn-outline-secondary w-100">
+                    Reset
+                </a>
 
-		</form>
+            </div>
+
+        </form>
 
         <div class="table-responsive">
 
-            <table class="table table-bordered table-hover">
+            <table class="table table-bordered table-hover refund-table mb-0">
 
                 <thead>
                     <tr>
@@ -150,45 +211,51 @@
 
                     <tr th:each="payment : ${refundedPayments}">
 
-                        <td th:text="${payment.id}"></td>
+                        <td class="fw-semibold text-nowrap" th:text="${payment.id}"></td>
 
-                        <td th:text="${payment.order.id}"></td>
+                        <td class="fw-semibold text-nowrap" th:text="${payment.order.id}"></td>
 
-                        <td th:text="${payment.order.user.name}"></td>
+                        <td class="fw-semibold text-nowrap" th:text="${payment.order.user.name}"></td>
 
-                        <td th:text="${payment.order.user.email}"></td>
+                        <td class="text-nowrap" th:text="${payment.order.user.email}"></td>
 
-                        <td>
+                        <td class="fw-semibold text-nowrap text-danger">
                             Rs.
                             <span th:text="${payment.amount}"></span>
                         </td>
 
-                        <td th:text="${payment.paymentMethod}"></td>
+                        <td class="text-nowrap" th:text="${payment.paymentMethod}"></td>
 
-                        <td th:text="${payment.transactionId != null ?
-                                      payment.transactionId : 'Not available'}">
+                        <td class="text-nowrap">
+                            <span th:if="${payment.transactionId != null}"
+                                  class="txn-code"
+                                  th:text="${payment.transactionId}"></span>
+                            <span th:if="${payment.transactionId == null}"
+                                  class="text-muted small">Not available</span>
                         </td>
 
-                        <td th:text="${payment.paymentDate != null ?
+                        <td class="text-nowrap small"
+                            th:text="${payment.paymentDate != null ?
                                       #temporals.format(payment.paymentDate, 'yyyy-MM-dd HH:mm') :
                                       'Not available'}">
                         </td>
 
-                        <td th:text="${payment.refundDate != null ?
+                        <td class="text-nowrap small"
+                            th:text="${payment.refundDate != null ?
                                       #temporals.format(payment.refundDate, 'yyyy-MM-dd HH:mm') :
                                       'Not available'}">
                         </td>
 
-                        <td>
-                            <span class="badge bg-secondary"
+                        <td class="text-nowrap">
+                            <span class="badge bg-secondary status-badge"
                                   th:text="${payment.paymentStatus}">
                             </span>
                         </td>
 
-                        <td>
+                        <td class="text-nowrap">
                             <a th:href="@{/admin/orders/{id}(id=${payment.order.id})}"
-                               class="btn btn-sm btn-primary">
-                                View Order
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-eye me-1"></i>View Order
                             </a>
                         </td>
 
@@ -197,7 +264,8 @@
                     <tr th:if="${#lists.isEmpty(refundedPayments)}">
 
                         <td colspan="11"
-                            class="text-center text-muted py-3">
+                            class="text-center text-muted py-5">
+                            <i class="bi bi-arrow-counterclockwise fs-2 d-block mb-2"></i>
                             No refunded payments found.
                         </td>
 
@@ -214,6 +282,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 
 </body>
 </html>
