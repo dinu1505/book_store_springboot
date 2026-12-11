@@ -38,3 +38,6 @@ build/
 # Environment variables
 .env
 .env.*
+
+# Backup ZIP files
+/bookshop.zip
